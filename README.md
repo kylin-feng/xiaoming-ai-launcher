@@ -8,10 +8,15 @@
 
 ```bash
 npm install
-npm run serve     # Web 形态（跨平台）→ http://127.0.0.1:5188
+npm run serve     # Web 形态 · Node 后端 → http://127.0.0.1:5188
+npm run serve-go  # Web 形态 · Go 后端   → http://127.0.0.1:5288（单二进制，前端同一份）
 npm start         # 桌面形态（Electron，可选，需 npm i 后）
-npm test          # 全量回归（14 个测试脚本，500+ 断言，无需真实 Key）
+npm test          # 全量回归（15 个测试脚本，500+ 断言，无需真实 Key）
 ```
+
+双后端说明：Node 版（server/）功能全量参考实现；Go 版（goserver/，零框架仅 x/crypto）性能取向，
+同一份 web/ 前端、同一份数据目录与 API 契约，可互换。JS 专属工具（浏览器自动化/飞书）由 Go 经
+Node sidecar（goserver/sidecar.js）委托执行。整合包运行时装进 runtimes/（pi/dsh 本地安装不污染全局）。
 
 首次使用：设置里填自备 API Key（MiniMax/DeepSeek/通义/OpenAI 兼容端点均可），或用 `relay.default.json` 配置官方中转 + 邀请码。
 
