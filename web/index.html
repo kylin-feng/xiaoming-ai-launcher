@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Skill酒馆</title>
+  <title>小鸣AI启动器</title>
   <link rel="stylesheet" href="hljs.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -11,10 +11,10 @@
   <div class="app">
     <aside class="sidebar">
       <div class="brand">
-        <img class="logo-img" src="assets/logo.webp" alt="Skill酒馆" />
+        <img class="logo-img" src="assets/logo.webp" alt="小鸣AI启动器" />
         <div class="brand-text">
-          <div class="brand-name">Skill酒馆</div>
-          <div class="brand-sub">分享 · 执行</div>
+          <div class="brand-name">小鸣AI启动器</div>
+          <div class="brand-sub">一键装好你的 AI 军团</div>
         </div>
       </div>
 
@@ -24,6 +24,16 @@
           <button class="new-btn" id="btn-new" title="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button> <button class="new-btn" id="btn-new-folder" title="新建文件夹" style="margin-left:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
         </div>
         <div class="conv-list" id="conv-list"></div>
+      </div>
+
+      <div class="side-section agents-section">
+        <div class="side-title">
+          <span>AI 启动器</span>
+          <span class="side-title-right">
+            <button class="new-btn" id="btn-agents-refresh" title="重新探测">&#8635;</button>
+          </span>
+        </div>
+        <div class="agents-list" id="agents-list"></div>
       </div>
 
       <div class="side-section skill-section">
@@ -57,8 +67,8 @@
 
       <div class="messages" id="messages">
         <div class="empty-state" id="empty-state">
-          <img class="empty-logo-img" src="assets/logo.webp" alt="Skill酒馆" />
-          <div class="empty-title">Skill酒馆</div>
+          <img class="empty-logo-img" src="assets/logo.webp" alt="小鸣AI启动器" />
+          <div class="empty-title">小鸣AI启动器</div>
           <div class="empty-sub">点左侧技能开始，聊出好方法就存成技能。</div>
         </div>
       </div>

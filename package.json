@@ -9,7 +9,7 @@
     "start": "electron .",
     "dev": "electron . --dev",
     "start:packaged": "electron dist/win-unpacked/SkillTavern.exe",
-    "test": "node test/test-chat.js && node test/verify-steps.js && node test/verify-delete-confirm.js && node test/verify-recycle-bin.js && node test/verify-github-skills.js && node test/verify-skill-search.js && node test/verify-skill-activation.js && node test/verify-custom-skills.js && node test/verify-tools-x.js && node test/verify-skill-import.js && node test/verify-llm-retry.js && node test/verify-kb.js && node test/verify-vault.js",
+    "test": "node test/test-chat.js && node test/verify-steps.js && node test/verify-delete-confirm.js && node test/verify-recycle-bin.js && node test/verify-github-skills.js && node test/verify-skill-search.js && node test/verify-skill-activation.js && node test/verify-custom-skills.js && node test/verify-tools-x.js && node test/verify-skill-import.js && node test/verify-llm-retry.js && node test/verify-kb.js && node test/verify-vault.js && node test/verify-agents.js",
     "mock": "node test/mock-llm.js",
     "pi": "pi --mode rpc --no-session",
     "pack": "electron-builder --win --x64",

@@ -2050,6 +2050,83 @@ $('#btn-test').addEventListener('click', testConnection);
 $('#btn-feishu-test').addEventListener('click', testFeishu);
 $('#btn-feishu-unbind').addEventListener('click', unbindFeishu);
 
+// ---- AI 启动器：pi / dsh / hermes / openclaw 一键安装 ----
+let agentsCache = [];
+async function loadAgents() {
+  const box = $('#agents-list');
+  if (!box) return;
+  box.innerHTML = '<div class="skill-desc" style="padding:4px 8px">探测中…</div>';
+  try {
+    agentsCache = (await window.api.listAgents()) || [];
+  } catch (e) {
+    agentsCache = [];
+  }
+  renderAgents();
+}
+
+function renderAgents() {
+  const box = $('#agents-list');
+  if (!box) return;
+  box.innerHTML = '';
+  for (const a of agentsCache) {
+    const row = document.createElement('div');
+    row.className = 'agent-row' + (a.installed ? ' installed' : '');
+    row.id = 'agent-' + a.id;
+    row.innerHTML =
+      '<span class="agent-icon">' + a.icon + '</span>' +
+      '<div class="agent-body">' +
+      '<div class="agent-name">' + escapeHtml(a.name) +
+      (a.installed ? ' <span class="agent-ver" title="' + escapeHtml(a.version) + '">' + escapeHtml(String(a.version).slice(0, 14)) + '</span>' : '') +
+      '</div>' +
+      '<div class="agent-desc" title="' + escapeHtml(a.zh) + '">' + escapeHtml(a.zh) + '</div>' +
+      '</div>' +
+      (a.installed
+        ? '<span class="agent-ok" title="' + escapeHtml(a.note || '') + '">已装</span>'
+        : '<button class="btn-secondary agent-install" data-id="' + a.id + '">安装</button>');
+    const btn = row.querySelector('.agent-install');
+    if (btn) {
+      btn.onclick = () => installAgent(a.id, btn);
+    }
+    box.appendChild(row);
+  }
+}
+
+async function installAgent(id, btn) {
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '安装中…';
+  }
+  const row = document.getElementById('agent-' + id);
+  if (row) {
+    const log = document.createElement('div');
+    log.className = 'agent-log';
+    log.textContent = '开始安装…';
+    row.appendChild(log);
+    row._log = log;
+  }
+  await window.api.installAgent(id, '');
+}
+
+function onAgentInstallEvent(evt) {
+  const row = document.getElementById('agent-' + evt.id);
+  if (!row) return;
+  const log = row._log;
+  const NL = String.fromCharCode(10);
+  if (evt.type === 'agent-install-log' && log) {
+    const lines = (log.textContent + NL + evt.line).split(NL);
+    log.textContent = lines.slice(-6).join(NL).slice(-500);
+  } else if (evt.type === 'agent-install-done') {
+    if (log) log.textContent = evt.ok ? '安装完成，正在重新探测版本…' : '安装失败：' + (evt.error || '见日志');
+    if (evt.ok) setTimeout(loadAgents, 1500);
+    else {
+      const btn = row.querySelector('.agent-install');
+      if (btn) { btn.disabled = false; btn.textContent = '重试'; }
+    }
+  }
+}
+
+$('#btn-agents-refresh').addEventListener('click', loadAgents);
+
 // ---- 个人密码库 ----
 async function vaultRefresh() {
   const s = await window.api.vaultStatus();
@@ -2308,6 +2385,8 @@ $('#btn-activate').addEventListener('click', async () => {
   loadConversations();
   renderConvList();
   renderConversation();
+  loadAgents();
+  window.api.onAgentInstall(onAgentInstallEvent);
   // 首次启动弹出新手引导
   try {
     if (!localStorage.getItem('codeming:onboarded:3')) showGuide();

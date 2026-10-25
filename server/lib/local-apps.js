@@ -48,6 +48,27 @@ const AGENTS = [
     detectCmds: ['gemini', 'gemini.cmd', 'gemini.exe'],
   },
   {
+    id: 'pi',
+    zh: 'Pi 编码代理（极简 harness，内核）',
+    kind: 'agent',
+    run: (prompt, cwd) => ({ file: 'pi', args: ['-p', prompt], cwd }),
+    detectCmds: ['pi', 'pi.cmd', 'pi.exe'],
+  },
+  {
+    id: 'dsh',
+    zh: 'DeepSeek Harness（一切皆插件）',
+    kind: 'agent',
+    run: (prompt, cwd) => ({ file: 'dsh', args: ['-p', prompt], cwd }),
+    detectCmds: ['dsh', 'dsh.cmd', 'dsh.exe'],
+  },
+  {
+    id: 'openclaw',
+    zh: 'OpenClaw（个人助理，无头消息）',
+    kind: 'agent',
+    run: (prompt, cwd) => ({ file: 'openclaw', args: ['agent', '--message', prompt], cwd }),
+    detectCmds: ['openclaw', 'openclaw.cmd', 'openclaw.exe'],
+  },
+  {
     id: 'qwen',
     zh: 'Qwen Code CLI（阿里）',
     kind: 'agent',

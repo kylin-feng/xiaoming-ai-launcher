@@ -15,6 +15,7 @@ const chatApi = require('./core/chat.js');
 const { requestLLM } = require('./lib/llm.js');
 const kb = require('./lib/kb.js');
 const vaultMod = require('./lib/vault.js');
+const agentsLib = require('./lib/agents.js');
 const feishu = require('./lib/feishu.js');
 
 const PORT = Number(process.env.PORT || 5188);
@@ -194,6 +195,17 @@ const HANDLERS = {
   'kb:reindex': () => {
     const idx = kb.getIndex(configApi.loadConfig(), { force: true });
     return { ok: true, count: idx.count, dirs: idx.dirs };
+  },
+  // ---- AI 启动器：运行时管理 ----
+  'agents:list': () => agentsLib.listAgents(),
+  'agents:install': (id, proxy) => {
+    // 异步安装：进度经全局 SSE（agent-install-log / agent-install-done）
+    agentsLib.installAgent(String(id || ''), {
+      proxy: proxy || '',
+      onLog: (line) => broadcastGlobal({ type: 'agent-install-log', id, line: String(line).slice(0, 400) }),
+      onDone: (r) => broadcastGlobal({ type: 'agent-install-done', id, ok: !!r.ok, error: r.error || '' }),
+    });
+    return { ok: true, started: true };
   },
   'vault:status': () => ({ ...vaultMod.status(), entries: vaultMod.isUnlocked() ? vaultMod.listEntries() : undefined }),
   'vault:create': (master) => wrapVault(() => ({ ok: vaultMod.createVault(String(master || '')) })),

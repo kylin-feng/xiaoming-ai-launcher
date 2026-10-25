@@ -42,6 +42,7 @@
 
   // ---- 全局事件流：skills 更新 / 删除确认 / 打开网址 ----
   const skillsUpdatedCbs = [];
+  const agentInstallCbs = [];
   const es = new EventSource('/api/events');
   es.onmessage = function (e) {
     let evt;
@@ -58,6 +59,8 @@
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ ok: ok }),
       }).catch(function () {});
+    } else if (evt.type === 'agent-install-log' || evt.type === 'agent-install-done') {
+      agentInstallCbs.forEach(function (cb) { cb(evt); });
     } else if (evt.type === 'open-url') {
       window.open(evt.url, '_blank');
     }
@@ -114,6 +117,7 @@
     refreshSkills: function () { return invoke('skills:refresh'); },
     getSkillSource: function () { return invoke('skills:source'); },
     onSkillsUpdated: function (cb) { skillsUpdatedCbs.push(cb); },
+    onAgentInstall: function (cb) { agentInstallCbs.push(cb); },
     listCustomSkills: function () { return invoke('skills:custom-list'); },
     saveSkill: function (input, editId) { return invoke('skills:skill-save', input, editId); },
     listCategories: function () { return invoke('skills:categories'); },
@@ -159,6 +163,9 @@
     listLocalApps: function () { return invoke('apps:list'); },
     // 个人文件库
     kbStatus: function () { return invoke('kb:status'); },
+    // AI 启动器
+    listAgents: function () { return invoke('agents:list'); },
+    installAgent: function (id, proxy) { return invoke('agents:install', id, proxy); },
     kbReindex: function () { return invoke('kb:reindex'); },
     // 个人密码库
     vaultStatus: function () { return invoke('vault:status'); },
