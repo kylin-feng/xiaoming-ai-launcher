@@ -29,6 +29,7 @@ interface Props {
 
 export default function Sidebar(p: Props) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const [catCollapsed, setCatCollapsed] = useState<Record<string, boolean>>({});
   const [skillQuery, setSkillQuery] = useState('');
   const [installLog, setInstallLog] = useState<Record<string, string>>({});
 
@@ -55,6 +56,16 @@ export default function Sidebar(p: Props) {
       (s.name + (s.zhName || '') + s.description).toLowerCase().includes(q),
     );
   }, [p.skills, skillQuery]);
+
+  const skillsByCategory = useMemo(() => {
+    const g: Record<string, Skill[]> = {};
+    for (const s of p.skills) {
+      const cat = s.category || '未分类';
+      if (!g[cat]) g[cat] = [];
+      g[cat].push(s);
+    }
+    return g;
+  }, [p.skills]);
 
   async function install(id: string) {
     setInstallLog((m: Record<string, string>) => ({ ...m, [id]: '安装中…' }));
@@ -153,7 +164,7 @@ export default function Sidebar(p: Props) {
           </div>
         </section>
 
-        {/* 技能区 */}
+        {/* 技能区：分类分组 */}
         <section className="mt-3 px-2 pb-6">
           <div className="flex items-center px-2 py-1.5 text-xs text-muted-foreground">
             技能
@@ -163,34 +174,58 @@ export default function Sidebar(p: Props) {
             <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input value={skillQuery} onChange={(e) => setSkillQuery(e.target.value)} placeholder="搜索技能" className="h-7 pl-8 text-xs" />
           </div>
-          <div className="space-y-0.5 px-1">
-            {filteredSkills.map((s) => {
-              const active = p.activeSkills.includes(s.name);
-              return (
+          {/* 搜索时平铺，否则按分类折叠 */}
+          {skillQuery.trim() ? (
+            <div className="space-y-0.5 px-1">
+              {filteredSkills.map((s) => (
+                <SkillItem key={s.id} s={s} active={p.activeSkills.includes(s.name)} onActivate={p.onActivateSkill} />
+              ))}
+            </div>
+          ) : (
+            Object.entries(skillsByCategory).map(([cat, list]) => (
+              <div key={cat}>
                 <button
-                  key={s.id}
-                  onClick={() => p.onActivateSkill(s.name)}
-                  title={s.whenToUse || s.description}
-                  className={cn(
-                    'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-accent/50',
-                    active && 'bg-primary/15 ring-1 ring-primary/40',
-                  )}
+                  className="flex w-full items-center gap-1 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
+                  onClick={() => setCatCollapsed((m) => ({ ...m, [cat]: !m[cat] }))}
                 >
-                  <Sparkles className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-medium">{s.zhName || s.name}</span>
-                    <span className="block truncate text-[10px] text-muted-foreground">{s.description}</span>
-                  </span>
+                  {catCollapsed[cat] ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                  {cat}
+                  <span className="ml-auto opacity-60">{list.length}</span>
                 </button>
-              );
-            })}
-          </div>
+                {!catCollapsed[cat] && (
+                  <div className="space-y-0.5 px-1">
+                    {list.map((s) => (
+                      <SkillItem key={s.id} s={s} active={p.activeSkills.includes(s.name)} onActivate={p.onActivateSkill} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))
+          )}
         </section>
       </ScrollArea>
     </aside>
   );
 }
 
+function SkillItem({ s, active, onActivate }: { s: Skill; active: boolean; onActivate: (n: string) => void }) {
+  return (
+    <button
+      onClick={() => onActivate(s.name)}
+      title={s.whenToUse || s.description}
+      className={cn(
+        'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-accent/50',
+        active && 'bg-primary/15 ring-1 ring-primary/40',
+      )}
+    >
+      <Sparkles className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
+      <span className='min-w-0 flex-1'>
+        <span className='block truncate text-xs font-medium'>{s.zhName || s.name}</span>
+        <span className='block truncate text-[10px] text-muted-foreground'>{s.description}</span>
+      </span>
+    </button>
+  );
+}
 function ConvItem({ c, active, onMove, onDelete, onSelect }: Props & { c: Conversation; active: boolean }) {
   return (
     <div

@@ -145,6 +145,8 @@ export default function App() {
         onRemoveSkill={(n) => setActiveSkills((p) => p.filter((x) => x !== n))}
         onSend={send}
         onStop={stop}
+        onClear={() => patchCur((c) => ({ ...c, messages: [], title: '新对话' }))}
+        onRename={(t) => patchCur((c) => ({ ...c, title: t }))}
         config={config}
       />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} config={config} onSaved={(c) => setConfig(c)} />
