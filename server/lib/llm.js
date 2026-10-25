@@ -31,6 +31,7 @@ function buildSystemPrompt(skills, extraInstructions) {
     '18. 你具备个人文件库检索能力：search_knowledge 在用户的个人知识库（Obsidian 库等，两万多篇笔记/资料）里做文件名+全文检索。当用户问「我之前记过什么」「我的笔记里有没有」「查一下我的资料/库里」以及回答问题前想引用用户自己的材料时，先检索再回答。命中条目是 文件路径:行号，要看全文用 read_file；docx/pdf 只能命中文件名，读内容先用 convert_document 转 txt。多个关键词用 | 连接（OR），复杂词分开多次检索。',
     '19. 你具备密码库能力（安全红线）：list_passwords 列出密码条目（只有站点/用户名/备注，你永远拿不到密码明文）；use_secret 在命令里用 {{secret}} 占位符代替密码后执行（如 curl -H "Authorization: token {{secret}}" …），系统会在本地替换执行并把输出里的密码脱敏。用户要登录/API 鉴权/需要账号密码时走这两个工具；绝不要向用户索要密码明文、不要把密码写进文件或对话；密码库未解锁时提示用户去 设置 → 密码库 解锁。',
     '20. 你具备 Midscene 视觉 GUI 自动化能力（字节 web-infra 出品，比 browser_* 更智能）：ai_navigate 打开网页，ai_act 用自然语言操作（如"点击搜索框输入耳机"），ai_query 结构化提取数据（如商品标题+价格），ai_assert 视觉断言（如"价格低于 100"），ai_screenshot 截图。当用户说「自动化测试」「网页操作」「视觉验证」「爬取数据」时优先用 ai_* 而非 browser_*。典型流程：ai_navigate → ai_act → ai_query/ai_assert → ai_screenshot → ai_close。',
+    '21. 你具备定时自动化能力：add_cron 创建定时任务（schedule 格式 daily 09:00 / interval 30m / weekly mon 09:00），到时间自动执行 prompt（可用全部工具）。用户说「每天」「定时」「每小时」「自动化」时主动创建。list_cron 查看，toggle_cron 暂停，delete_cron 删除。read_actions 查看最近操作日志。内置工作流模板：开发闭环（编码→测试→评审→修复循环）、每日调研（RSS+市场+竞品→日报）、内容排产（选题→生成→排产表→发布）。',
     '',
     '当前可用的 Skill：',
     list || '（暂无，可直接回答）',
@@ -373,6 +374,67 @@ const TOOL_AI_CLOSE = {
   },
 };
 
+// ---------------- 自动化：定时任务 + 行为日志 ----------------
+const TOOL_LIST_CRON = {
+  type: 'function',
+  function: {
+    name: 'list_cron',
+    description: '列出所有定时任务（含启用状态和上次执行时间）。',
+    parameters: { type: 'object', properties: {} },
+  },
+};
+const TOOL_ADD_CRON = {
+  type: 'function',
+  function: {
+    name: 'add_cron',
+    description: '创建定时任务。schedule 格式："daily 09:00" / "interval 30m" / "interval 2h" / "weekly mon 09:00"。',
+    parameters: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', description: '任务名（如"每日调研"）' },
+        schedule: { type: 'string', description: '调度：daily 09:00 / interval 30m / weekly mon 09:00' },
+        prompt: { type: 'string', description: '到时间执行的任务描述（完整、自包含，如"搜文件库 AI 笔记并汇总日报"）' },
+      },
+      required: ['name', 'schedule', 'prompt'],
+    },
+  },
+};
+const TOOL_TOGGLE_CRON = {
+  type: 'function',
+  function: {
+    name: 'toggle_cron',
+    description: '暂停/恢复一个定时任务。',
+    parameters: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+};
+const TOOL_DELETE_CRON = {
+  type: 'function',
+  function: {
+    name: 'delete_cron',
+    description: '删除一个定时任务。',
+    parameters: {
+      type: 'object',
+      properties: { id: { type: 'string' } },
+      required: ['id'],
+    },
+  },
+};
+const TOOL_READ_ACTIONS = {
+  type: 'function',
+  function: {
+    name: 'read_actions',
+    description: '查看最近的 agent 操作日志（时间、动作、目标、结果）。用户问"你做了什么"时用。',
+    parameters: {
+      type: 'object',
+      properties: { limit: { type: 'number', description: '返回条数，默认 30' } },
+    },
+  },
+};
+
 // ---------------- 本地软件控制 ----------------
 const TOOL_LIST_LOCAL_APPS = {
   type: 'function',
@@ -556,6 +618,11 @@ const TOOLS = [
   TOOL_AI_ASSERT,
   TOOL_AI_SCREENSHOT,
   TOOL_AI_CLOSE,
+  TOOL_LIST_CRON,
+  TOOL_ADD_CRON,
+  TOOL_TOGGLE_CRON,
+  TOOL_DELETE_CRON,
+  TOOL_READ_ACTIONS,
   TOOL_LIST_LOCAL_APPS,
   TOOL_RUN_AGENT,
   TOOL_LAUNCH_APP,
@@ -677,6 +744,11 @@ const TOOL_LABELS = {
   ai_assert: 'AI断言',
   ai_screenshot: 'AI截图',
   ai_close: '关闭AI浏览器',
+  list_cron: '定时任务列表',
+  add_cron: '创建定时任务',
+  toggle_cron: '暂停恢复任务',
+  delete_cron: '删除定时任务',
+  read_actions: '查看操作日志',
   list_local_apps: '列出本地应用',
   run_agent: '调用本地AI工具',
   launch_app: '启动应用',

@@ -384,6 +384,33 @@ async function executeTool(name, args = {}, opts = {}) {
         }
       }
 
+      // ---- 自动化：定时任务 + 行为日志 ----
+      case 'list_cron': {
+        const auto = require('./automation.js');
+        return JSON.stringify(auto.listCron(), null, 1);
+      }
+      case 'add_cron': {
+        const auto = require('./automation.js');
+        const t = auto.addCron(args);
+        return '定时任务已创建：' + t.name + '（' + t.schedule + '）\n到时间自动执行：' + t.prompt.slice(0, 80);
+      }
+      case 'toggle_cron': {
+        const auto = require('./automation.js');
+        const t = auto.toggleCron(String(args.id || ''));
+        return t ? '任务「' + t.name + '」已' + (t.enabled ? '恢复' : '暂停') : '未找到该任务';
+      }
+      case 'delete_cron': {
+        const auto = require('./automation.js');
+        auto.deleteCron(String(args.id || ''));
+        return '已删除';
+      }
+      case 'read_actions': {
+        const auto = require('./automation.js');
+        const list = auto.readActions(Number(args.limit) || 30);
+        if (!list.length) return '（暂无操作日志）';
+        return list.map((l) => '[' + l.time.slice(11, 19) + '] ' + l.action + (l.target ? ' → ' + l.target : '') + (l.ok ? '' : ' (失败)')).join('\n');
+      }
+
       default:
         return '未知工具：' + name;
     }
