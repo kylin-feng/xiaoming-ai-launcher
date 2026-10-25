@@ -32,6 +32,7 @@ function buildSystemPrompt(skills, extraInstructions) {
     '19. 你具备密码库能力（安全红线）：list_passwords 列出密码条目（只有站点/用户名/备注，你永远拿不到密码明文）；use_secret 在命令里用 {{secret}} 占位符代替密码后执行（如 curl -H "Authorization: token {{secret}}" …），系统会在本地替换执行并把输出里的密码脱敏。用户要登录/API 鉴权/需要账号密码时走这两个工具；绝不要向用户索要密码明文、不要把密码写进文件或对话；密码库未解锁时提示用户去 设置 → 密码库 解锁。',
     '20. 你具备 Midscene 视觉 GUI 自动化能力（字节 web-infra 出品，比 browser_* 更智能）：ai_navigate 打开网页，ai_act 用自然语言操作（如"点击搜索框输入耳机"），ai_query 结构化提取数据（如商品标题+价格），ai_assert 视觉断言（如"价格低于 100"），ai_screenshot 截图。当用户说「自动化测试」「网页操作」「视觉验证」「爬取数据」时优先用 ai_* 而非 browser_*。典型流程：ai_navigate → ai_act → ai_query/ai_assert → ai_screenshot → ai_close。',
     '21. 你具备定时自动化能力：add_cron 创建定时任务（schedule 格式 daily 09:00 / interval 30m / weekly mon 09:00），到时间自动执行 prompt（可用全部工具）。用户说「每天」「定时」「每小时」「自动化」时主动创建。list_cron 查看，toggle_cron 暂停，delete_cron 删除。read_actions 查看最近操作日志。内置工作流模板：开发闭环（编码→测试→评审→修复循环）、每日调研（RSS+市场+竞品→日报）、内容排产（选题→生成→排产表→发布）。',
+    '22. 你具备媒体AI全家桶能力：face_swap 本地换脸（inswapper+GFPGAN，说"把A的脸换到B上"），tts_speak 文字转语音（默认用户克隆音色 fengq-v2，engine=edge 免费），digital_human 数字人直播控制（start/status/stop）。配合 generate_image 生图、generate_video 生视频、convert_document 转 PDF，可实现完整内容生产管线：生图→换脸→配音→合成视频→数字人直播。用户说「换脸」「配音」「克隆声音」「数字人」「直播」时用这些工具。',
     '',
     '当前可用的 Skill：',
     list || '（暂无，可直接回答）',
@@ -435,6 +436,59 @@ const TOOL_READ_ACTIONS = {
   },
 };
 
+// ---------------- 媒体 AI：换脸 / 声音合成 / 数字人 ----------------
+const TOOL_FACE_SWAP = {
+  type: 'function',
+  function: {
+    name: 'face_swap',
+    description: '本地换脸：把 source 图片的脸换到 target 图片上（inswapper_128 + GFPGAN 高清修复）。输出到 outputs/media/。',
+    parameters: {
+      type: 'object',
+      properties: {
+        source: { type: 'string', description: '源脸图片路径（要用这张脸）' },
+        target: { type: 'string', description: '目标图片路径（要被换脸的图）' },
+        output: { type: 'string', description: '输出文件名（不带扩展名）' },
+      },
+      required: ['source', 'target'],
+    },
+  },
+};
+
+const TOOL_TTS_SPEAK = {
+  type: 'function',
+  function: {
+    name: 'tts_speak',
+    description: '文字转语音。默认用 MiniMax 声音克隆（voice_id fengq-v2）；engine=edge 用微软免费 TTS。',
+    parameters: {
+      type: 'object',
+      properties: {
+        text: { type: 'string', description: '要合成的文字' },
+        voice: { type: 'string', description: '音色：fengq-v2（用户克隆）/ zh-CN-XiaoxiaoNeural（edge女）/ zh-CN-YunxiNeural（edge男）' },
+        engine: { type: 'string', description: 'minimax（克隆，默认） / edge（免费）' },
+        speed: { type: 'number', description: '语速 0.5-2.0，默认 1.1' },
+        filename: { type: 'string', description: '输出文件名（不带扩展名）' },
+      },
+      required: ['text'],
+    },
+  },
+};
+
+const TOOL_DIGITAL_HUMAN = {
+  type: 'function',
+  function: {
+    name: 'digital_human',
+    description: 'LiveTalking 数字人控制：start 启动（唇形同步直播）/ status 状态 / stop 停止。默认端口 7860。',
+    parameters: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', description: 'start / status / stop' },
+        avatar: { type: 'string', description: '数字人形象（avator_1 等，仅 start 时有效）' },
+      },
+      required: ['action'],
+    },
+  },
+};
+
 // ---------------- 本地软件控制 ----------------
 const TOOL_LIST_LOCAL_APPS = {
   type: 'function',
@@ -623,6 +677,9 @@ const TOOLS = [
   TOOL_TOGGLE_CRON,
   TOOL_DELETE_CRON,
   TOOL_READ_ACTIONS,
+  TOOL_FACE_SWAP,
+  TOOL_TTS_SPEAK,
+  TOOL_DIGITAL_HUMAN,
   TOOL_LIST_LOCAL_APPS,
   TOOL_RUN_AGENT,
   TOOL_LAUNCH_APP,
@@ -749,6 +806,9 @@ const TOOL_LABELS = {
   toggle_cron: '暂停恢复任务',
   delete_cron: '删除定时任务',
   read_actions: '查看操作日志',
+  face_swap: 'AI换脸',
+  tts_speak: 'AI配音',
+  digital_human: '数字人',
   list_local_apps: '列出本地应用',
   run_agent: '调用本地AI工具',
   launch_app: '启动应用',

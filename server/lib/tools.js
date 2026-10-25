@@ -411,6 +411,17 @@ async function executeTool(name, args = {}, opts = {}) {
         return list.map((l) => '[' + l.time.slice(11, 19) + '] ' + l.action + (l.target ? ' → ' + l.target : '') + (l.ok ? '' : ' (失败)')).join('\n');
       }
 
+      // ---- 媒体 AI：换脸 / 声音合成 / 数字人 ----
+      case 'face_swap':
+      case 'tts_speak':
+      case 'digital_human': {
+        const media = require('./media-ai.js');
+        const cfg = opts.llmCfg || {};
+        if (name === 'face_swap') return await media.faceSwap(args);
+        if (name === 'tts_speak') return await media.ttsSpeak(args, cfg);
+        if (name === 'digital_human') return await media.digitalHuman(args);
+      }
+
       default:
         return '未知工具：' + name;
     }
