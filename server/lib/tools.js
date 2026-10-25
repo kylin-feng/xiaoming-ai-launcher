@@ -364,6 +364,26 @@ async function executeTool(name, args = {}, opts = {}) {
         return vault.redact(out) + '\n（密码已本地注入执行，输出已脱敏）';
       }
 
+      // ---- Midscene 视觉 GUI Agent（自然语言驱动浏览器） ----
+      case 'ai_navigate':
+      case 'ai_act':
+      case 'ai_query':
+      case 'ai_assert':
+      case 'ai_screenshot':
+      case 'ai_close': {
+        const midscene = require('./midscene.js');
+        // 注入模型配置（从应用 config 复用 baseURL/apiKey/model）
+        if (opts.llmCfg) midscene.injectModelEnv(opts.llmCfg);
+        switch (name) {
+          case 'ai_navigate': return await midscene.aiNavigate(args);
+          case 'ai_act': return await midscene.aiAct(args);
+          case 'ai_query': return await midscene.aiQuery(args);
+          case 'ai_assert': return await midscene.aiAssert(args);
+          case 'ai_screenshot': return await midscene.aiScreenshot(args);
+          case 'ai_close': return await midscene.aiClose();
+        }
+      }
+
       default:
         return '未知工具：' + name;
     }

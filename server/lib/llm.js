@@ -30,6 +30,7 @@ function buildSystemPrompt(skills, extraInstructions) {
     '17. 你具备文档转换能力：convert_document 调用本机 LibreOffice（无头模式）做格式互转，支持 pdf/docx/xlsx/pptx/odt/csv/txt/html/rtf 等常见格式（如 docx→pdf、xlsx→csv、pptx→pdf）。用户说「转成 PDF」「导出 Word」「把表格转成 CSV」「文档格式转换」时用它，不要用 run_command 手拼 soffice 命令。需要「修改文档内容」时：小改先用 read_file/write_file（文本类）或 run_command 配 python-docx/openpyxl/python-pptx 脚本改，改完需要交付再 convert_document 转 PDF。',
     '18. 你具备个人文件库检索能力：search_knowledge 在用户的个人知识库（Obsidian 库等，两万多篇笔记/资料）里做文件名+全文检索。当用户问「我之前记过什么」「我的笔记里有没有」「查一下我的资料/库里」以及回答问题前想引用用户自己的材料时，先检索再回答。命中条目是 文件路径:行号，要看全文用 read_file；docx/pdf 只能命中文件名，读内容先用 convert_document 转 txt。多个关键词用 | 连接（OR），复杂词分开多次检索。',
     '19. 你具备密码库能力（安全红线）：list_passwords 列出密码条目（只有站点/用户名/备注，你永远拿不到密码明文）；use_secret 在命令里用 {{secret}} 占位符代替密码后执行（如 curl -H "Authorization: token {{secret}}" …），系统会在本地替换执行并把输出里的密码脱敏。用户要登录/API 鉴权/需要账号密码时走这两个工具；绝不要向用户索要密码明文、不要把密码写进文件或对话；密码库未解锁时提示用户去 设置 → 密码库 解锁。',
+    '20. 你具备 Midscene 视觉 GUI 自动化能力（字节 web-infra 出品，比 browser_* 更智能）：ai_navigate 打开网页，ai_act 用自然语言操作（如"点击搜索框输入耳机"），ai_query 结构化提取数据（如商品标题+价格），ai_assert 视觉断言（如"价格低于 100"），ai_screenshot 截图。当用户说「自动化测试」「网页操作」「视觉验证」「爬取数据」时优先用 ai_* 而非 browser_*。典型流程：ai_navigate → ai_act → ai_query/ai_assert → ai_screenshot → ai_close。',
     '',
     '当前可用的 Skill：',
     list || '（暂无，可直接回答）',
@@ -294,6 +295,84 @@ const TOOL_BROWSER_CLOSE = {
   },
 };
 
+// ---------------- Midscene 视觉 GUI Agent（字节 web-infra 出品） ----------------
+// 自然语言驱动浏览器：比 browser_* 的 CSS 选择器更直观，能理解"左上角蓝色按钮"这类视觉描述
+const TOOL_AI_NAVIGATE = {
+  type: 'function',
+  function: {
+    name: 'ai_navigate',
+    description: '用 Midscene 打开一个网页（自动启动可视化浏览器）。后续可用 ai_act/ai_query/ai_assert 操作。',
+    parameters: {
+      type: 'object',
+      properties: { url: { type: 'string', description: '完整 URL 或域名' } },
+      required: ['url'],
+    },
+  },
+};
+
+const TOOL_AI_ACT = {
+  type: 'function',
+  function: {
+    name: 'ai_act',
+    description: '用自然语言执行浏览器操作（视觉定位，不依赖 CSS 选择器）。如"在搜索框输入耳机然后点搜索按钮"、"点击左上角的购物车图标"。',
+    parameters: {
+      type: 'object',
+      properties: { action: { type: 'string', description: '要执行的操作描述（中英文均可）' } },
+      required: ['action'],
+    },
+  },
+};
+
+const TOOL_AI_QUERY = {
+  type: 'function',
+  function: {
+    name: 'ai_query',
+    description: '从页面中提取结构化数据。如 "{itemTitle: string, price: number}[] 找到所有商品标题和价格"。',
+    parameters: {
+      type: 'object',
+      properties: { query: { type: 'string', description: 'JSON Schema + 提取指令' } },
+      required: ['query'],
+    },
+  },
+};
+
+const TOOL_AI_ASSERT = {
+  type: 'function',
+  function: {
+    name: 'ai_assert',
+    description: 'AI 视觉断言：判断页面上是否满足某个条件。如"搜索结果有商品且价格低于 100"。',
+    parameters: {
+      type: 'object',
+      properties: { assertion: { type: 'string', description: '断言描述' } },
+      required: ['assertion'],
+    },
+  },
+};
+
+const TOOL_AI_SCREENSHOT = {
+  type: 'function',
+  function: {
+    name: 'ai_screenshot',
+    description: '截取当前页面截图（Midscene 浏览器），保存到 outputs/midscene/。',
+    parameters: {
+      type: 'object',
+      properties: {
+        filename: { type: 'string', description: '文件名（不带扩展名）' },
+        fullPage: { type: 'boolean', description: '是否截取整页' },
+      },
+    },
+  },
+};
+
+const TOOL_AI_CLOSE = {
+  type: 'function',
+  function: {
+    name: 'ai_close',
+    description: '关闭 Midscene 可视化浏览器（任务完成后释放资源）。',
+    parameters: { type: 'object', properties: {} },
+  },
+};
+
 // ---------------- 本地软件控制 ----------------
 const TOOL_LIST_LOCAL_APPS = {
   type: 'function',
@@ -471,6 +550,12 @@ const TOOLS = [
   TOOL_BROWSER_SCREENSHOT,
   TOOL_BROWSER_EVALUATE,
   TOOL_BROWSER_CLOSE,
+  TOOL_AI_NAVIGATE,
+  TOOL_AI_ACT,
+  TOOL_AI_QUERY,
+  TOOL_AI_ASSERT,
+  TOOL_AI_SCREENSHOT,
+  TOOL_AI_CLOSE,
   TOOL_LIST_LOCAL_APPS,
   TOOL_RUN_AGENT,
   TOOL_LAUNCH_APP,
@@ -586,6 +671,12 @@ const TOOL_LABELS = {
   browser_screenshot: '浏览器截图',
   browser_evaluate: '浏览器执行脚本',
   browser_close: '关闭浏览器',
+  ai_navigate: 'AI打开网页',
+  ai_act: 'AI操作',
+  ai_query: 'AI提取数据',
+  ai_assert: 'AI断言',
+  ai_screenshot: 'AI截图',
+  ai_close: '关闭AI浏览器',
   list_local_apps: '列出本地应用',
   run_agent: '调用本地AI工具',
   launch_app: '启动应用',
