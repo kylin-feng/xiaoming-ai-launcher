@@ -1,0 +1,1669 @@
+{
+ "header": [
+  "序号",
+  "分类",
+  "仓库(Owner/Repo)",
+  "GitHub 链接",
+  "Star(约)",
+  "一句话介绍",
+  "来源"
+ ],
+ "rows": [
+  {
+   "序号": "1",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "anthropics/skills",
+   "GitHub 链接": "https://github.com/anthropics/skills",
+   "Star(约)": "~170k",
+   "一句话介绍": "Anthropic 官方技能集:PDF/DOCX/PPTX/XLSX/MCP builder/品牌/前端/webapp-testing",
+   "来源": ""
+  },
+  {
+   "序号": "2",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "anthropics/claude-code",
+   "GitHub 链接": "https://github.com/anthropics/claude-code",
+   "Star(约)": "~134k",
+   "一句话介绍": "Claude Code 主仓库;内置 /batch /simplify /loop /debug /claude-api 5 个 bundled skills",
+   "来源": ""
+  },
+  {
+   "序号": "3",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "anthropics/financial-services",
+   "GitHub 链接": "https://github.com/anthropics/financial-services",
+   "Star(约)": "~24k",
+   "一句话介绍": "金融垂直:11 agents + 50+ skills(投行/股权研究/PE/财富管理),agents+skills+connectors 三件套",
+   "来源": ""
+  },
+  {
+   "序号": "4",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "agentskills/agentskills",
+   "GitHub 链接": "https://github.com/agentskills/agentskills",
+   "Star(约)": "~15k",
+   "一句话介绍": "Agent Skills 开放标准(SKILL.md 规范 + Python 校验 SDK)",
+   "来源": ""
+  },
+  {
+   "序号": "5",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "github/github-mcp-server",
+   "GitHub 链接": "https://github.com/github/github-mcp-server",
+   "Star(约)": "~20k",
+   "一句话介绍": "GitHub 官方 MCP server:读仓库/Issue/PR/API/Releases",
+   "来源": ""
+  },
+  {
+   "序号": "6",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "obra/superpowers",
+   "GitHub 链接": "https://github.com/obra/superpowers",
+   "Star(约)": "~270k",
+   "一句话介绍": "开发方法论框架:TDD+子代理驱动开发+worktree 隔离,被 Anthropic 官方市场收录",
+   "来源": ""
+  },
+  {
+   "序号": "7",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "affaan-m/everything-claude-code",
+   "GitHub 链接": "https://github.com/affaan-m/everything-claude-code",
+   "Star(约)": "~240k",
+   "一句话介绍": "47 agents + 181 skills + AgentShield 安全审计;跨 Claude Code/Codex/Cursor",
+   "来源": ""
+  },
+  {
+   "序号": "8",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "mattpocock/skills",
+   "GitHub 链接": "https://github.com/mattpocock/skills",
+   "Star(约)": "~220k",
+   "一句话介绍": "TypeScript 大佬实战技能:/tdd /diagnosing-bugs /improve-codebase /handoff",
+   "来源": ""
+  },
+  {
+   "序号": "9",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "multica-ai/andrej-karpathy-skills",
+   "GitHub 链接": "https://github.com/multica-ai/andrej-karpathy-skills",
+   "Star(约)": "~172k",
+   "一句话介绍": "Karpathy 风格约束集:把 AI 编程习惯写成可复用 skill",
+   "来源": ""
+  },
+  {
+   "序号": "10",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "ComposioHQ/awesome-claude-skills",
+   "GitHub 链接": "https://github.com/ComposioHQ/awesome-claude-skills",
+   "Star(约)": "~73k",
+   "一句话介绍": "1000+ 技能精选 + 500+ SaaS 集成(HubSpot/Salesforce/Slack)",
+   "来源": ""
+  },
+  {
+   "序号": "11",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "VoltAgent/awesome-agent-skills",
+   "GitHub 链接": "https://github.com/VoltAgent/awesome-agent-skills",
+   "Star(约)": "~52k",
+   "一句话介绍": "1000+ 技能策展,统一质量安全标准,替代低质批量生成库",
+   "来源": ""
+  },
+  {
+   "序号": "12",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "hesreallyhim/awesome-claude-code",
+   "GitHub 链接": "https://github.com/hesreallyhim/awesome-claude-code",
+   "Star(约)": "~53k",
+   "一句话介绍": "权威 awesome list:skills/hooks/MCP/orchestrators/plugins/apps",
+   "来源": ""
+  },
+  {
+   "序号": "13",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "sickn33/agentic-awesome-skills",
+   "GitHub 链接": "https://github.com/sickn33/agentic-awesome-skills",
+   "Star(约)": "~45k",
+   "一句话介绍": "1900+ skills + CLI 安装器,跨 Claude Code/Cursor/Codex/Gemini CLI",
+   "来源": ""
+  },
+  {
+   "序号": "14",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "sickn33/antigravity-awesome-skills",
+   "GitHub 链接": "https://github.com/sickn33/antigravity-awesome-skills",
+   "Star(约)": "~45k",
+   "一句话介绍": "1340+ skills + CLI 安装器,带插件/bundle/工作流",
+   "来源": ""
+  },
+  {
+   "序号": "15",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "VoltAgent/awesome-openclaw-skills",
+   "GitHub 链接": "https://github.com/VoltAgent/awesome-openclaw-skills",
+   "Star(约)": "~52k",
+   "一句话介绍": "5400+ OpenClaw skills,过滤垃圾和恶意",
+   "来源": ""
+  },
+  {
+   "序号": "16",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "alirezarezvani/claude-skills",
+   "GitHub 链接": "https://github.com/alirezarezvani/claude-skills",
+   "Star(约)": "~13k",
+   "一句话介绍": "329 个生产级 skill,个人维护最大合集",
+   "来源": ""
+  },
+  {
+   "序号": "17",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "CamKem/claude-skills-curated",
+   "GitHub 链接": "https://github.com/CamKem/claude-skills-curated",
+   "Star(约)": "—",
+   "一句话介绍": "带 ⭐⭐⭐ 评级的策展清单,新手友好",
+   "来源": ""
+  },
+  {
+   "序号": "18",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "ranbot-ai/awesome-skills",
+   "GitHub 链接": "https://github.com/ranbot-ai/awesome-skills",
+   "Star(约)": "—",
+   "一句话介绍": "多源抓取(6+ 仓库) + npx skills add 一键安装,支持 36+ agent",
+   "来源": ""
+  },
+  {
+   "序号": "19",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "garrytan/gstack",
+   "GitHub 链接": "https://github.com/garrytan/gstack",
+   "Star(约)": "~113k",
+   "一句话介绍": "YC Garry Tan 出品:虚拟工程团队(CEO/Designer/Eng Manager/QA/Release)",
+   "来源": ""
+  },
+  {
+   "序号": "20",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "addyosmani/agent-skills",
+   "GitHub 链接": "https://github.com/addyosmani/agent-skills",
+   "Star(约)": "~88k",
+   "一句话介绍": "Google Chrome 工程师 24 个生产级工程技能",
+   "来源": ""
+  },
+  {
+   "序号": "21",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "JuliusBrussee/caveman",
+   "GitHub 链接": "https://github.com/JuliusBrussee/caveman",
+   "Star(约)": "~99k",
+   "一句话介绍": "极简指令,砍 65% token 消耗,适合上下文紧的任务",
+   "来源": ""
+  },
+  {
+   "序号": "22",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "kepano/obsidian-skills",
+   "GitHub 链接": "https://github.com/kepano/obsidian-skills",
+   "Star(约)": "~47k",
+   "一句话介绍": "操作 Obsidian 笔记库:Markdown/Bases/Canvas/插件",
+   "来源": ""
+  },
+  {
+   "序号": "23",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "forrestchang/andrej-karpathy-skills",
+   "GitHub 链接": "https://github.com/forrestchang/andrej-karpathy-skills",
+   "Star(约)": "~93k",
+   "一句话介绍": "另一份 Karpathy 风格约束集(CLAUDE.md 模板)",
+   "来源": ""
+  },
+  {
+   "序号": "24",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "disler/claude-code-hooks-mastery",
+   "GitHub 链接": "https://github.com/disler/claude-code-hooks-mastery",
+   "Star(约)": "—",
+   "一句话介绍": "Hooks 自动化编排:质量门禁/格式化/通知",
+   "来源": ""
+  },
+  {
+   "序号": "25",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "Cranot/claude-code-guide",
+   "GitHub 链接": "https://github.com/Cranot/claude-code-guide",
+   "Star(约)": "—",
+   "一句话介绍": "Claude Code 使用深度指南与最佳实践",
+   "来源": ""
+  },
+  {
+   "序号": "26",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "Josix/awesome-claude-md",
+   "GitHub 链接": "https://github.com/Josix/awesome-claude-md",
+   "Star(约)": "—",
+   "一句话介绍": "CLAUDE.md 模板大全",
+   "来源": ""
+  },
+  {
+   "序号": "27",
+   "分类": "UI/UX 设计",
+   "仓库(Owner/Repo)": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "GitHub 链接": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+   "Star(约)": "~118k",
+   "一句话介绍": "前端 UI/UX:161 条设计规则,反 AI 俗气",
+   "来源": ""
+  },
+  {
+   "序号": "28",
+   "分类": "UI/UX 设计",
+   "仓库(Owner/Repo)": "bergside/awesome-design-skills",
+   "GitHub 链接": "https://github.com/bergside/awesome-design-skills",
+   "Star(约)": "~2k",
+   "一句话介绍": "67 个 DESIGN.md / SKILL.md 设计技能目录",
+   "来源": ""
+  },
+  {
+   "序号": "29",
+   "分类": "UI/UX 设计",
+   "仓库(Owner/Repo)": "anthropics/skills/frontend-design",
+   "GitHub 链接": "https://github.com/anthropics/skills/frontend-design",
+   "Star(约)": "—",
+   "一句话介绍": "Anthropic 官方前端设计 skill,反对通用 AI 风",
+   "来源": ""
+  },
+  {
+   "序号": "30",
+   "分类": "安全/审计",
+   "仓库(Owner/Repo)": "trailofbits/skills",
+   "GitHub 链接": "https://github.com/trailofbits/skills",
+   "Star(约)": "~5k",
+   "一句话介绍": "Trail of Bits 安全审计技能包:代码/合约/二进制",
+   "来源": ""
+  },
+  {
+   "序号": "31",
+   "分类": "安全/审计",
+   "仓库(Owner/Repo)": "mukul975/Anthropic-Cybersecurity-Skills",
+   "GitHub 链接": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills",
+   "Star(约)": "~18k",
+   "一句话介绍": "网络安全垂直:按 MITRE ATT&CK 等框架分类",
+   "来源": ""
+  },
+  {
+   "序号": "32",
+   "分类": "安全/审计",
+   "仓库(Owner/Repo)": "yaklang/hack-skills",
+   "GitHub 链接": "https://github.com/yaklang/hack-skills",
+   "Star(约)": "~1k",
+   "一句话介绍": "安全/渗透测试/Hacking 技能集",
+   "来源": ""
+  },
+  {
+   "序号": "33",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "lackeyjb/playwright-skill",
+   "GitHub 链接": "https://github.com/lackeyjb/playwright-skill",
+   "Star(约)": "—",
+   "一句话介绍": "Playwright 浏览器自动化 skill",
+   "来源": ""
+  },
+  {
+   "序号": "34",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "executeautomation/mcp-playwright",
+   "GitHub 链接": "https://github.com/executeautomation/mcp-playwright",
+   "Star(约)": "—",
+   "一句话介绍": "Playwright MCP server(供任意 agent 调用)",
+   "来源": ""
+  },
+  {
+   "序号": "35",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "SawyerHood/dev-browser",
+   "GitHub 链接": "https://github.com/SawyerHood/dev-browser",
+   "Star(约)": "—",
+   "一句话介绍": "嵌入式 dev 浏览器,适合交互式调试",
+   "来源": ""
+  },
+  {
+   "序号": "36",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "smartlabsAT/claude-playwright",
+   "GitHub 链接": "https://github.com/smartlabsAT/claude-playwright",
+   "Star(约)": "—",
+   "一句话介绍": "Playwright 变体集成",
+   "来源": ""
+  },
+  {
+   "序号": "37",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "anthropics/skills/webapp-testing",
+   "GitHub 链接": "https://github.com/anthropics/skills/webapp-testing",
+   "Star(约)": "—",
+   "一句话介绍": "官方 Playwright 测试本地 web 应用,支持截图+读日志",
+   "来源": ""
+  },
+  {
+   "序号": "38",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "yamadashy/repomix",
+   "GitHub 链接": "https://github.com/yamadashy/repomix",
+   "Star(约)": "~26k",
+   "一句话介绍": "把整个/部分代码库打包成 token 友好的单一文件喂给 agent",
+   "来源": ""
+  },
+  {
+   "序号": "39",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "zilliztech/claude-context",
+   "GitHub 链接": "https://github.com/zilliztech/claude-context",
+   "Star(约)": "—",
+   "一句话介绍": "向量库上下文检索(Milvus 团队出品)",
+   "来源": ""
+  },
+  {
+   "序号": "40",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "K-Dense-AI/claude-scientific-skills",
+   "GitHub 链接": "https://github.com/K-Dense-AI/claude-scientific-skills",
+   "Star(约)": "—",
+   "一句话介绍": "科研/数据分析专属技能(生物/化学/统计)",
+   "来源": ""
+  },
+  {
+   "序号": "41",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "RKiding/Awesome-finance-skills",
+   "GitHub 链接": "https://github.com/RKiding/Awesome-finance-skills",
+   "Star(约)": "~2k",
+   "一句话介绍": "金融分析 Agent Skills 集合",
+   "来源": ""
+  },
+  {
+   "序号": "42",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "xixu-me/awesome-persona-distill-skills",
+   "GitHub 链接": "https://github.com/xixu-me/awesome-persona-distill-skills",
+   "Star(约)": "~4k",
+   "一句话介绍": "Persona/纪念性场景/人际关系方法论",
+   "来源": ""
+  },
+  {
+   "序号": "43",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "heilcheng/awesome-agent-skills",
+   "GitHub 链接": "https://github.com/heilcheng/awesome-agent-skills",
+   "Star(约)": "~6k",
+   "一句话介绍": "教程/指南/Skill 目录合集",
+   "来源": ""
+  },
+  {
+   "序号": "44",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "libukai/awesome-agent-skills",
+   "GitHub 链接": "https://github.com/libukai/awesome-agent-skills",
+   "Star(约)": "~5k",
+   "一句话介绍": "Agent Skills 终极指南(中文)",
+   "来源": ""
+  },
+  {
+   "序号": "45",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "plandex-ai/plandex",
+   "GitHub 链接": "https://github.com/plandex-ai/plandex",
+   "Star(约)": "—",
+   "一句话介绍": "AI 代码规划:多文件大型改动的代理式 IDE",
+   "来源": ""
+  },
+  {
+   "序号": "46",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "langchain-ai/deepagents",
+   "GitHub 链接": "https://github.com/langchain-ai/deepagents",
+   "Star(约)": "—",
+   "一句话介绍": "LangChain Deep Agents 框架(子代理+规划+文件系统)",
+   "来源": ""
+  },
+  {
+   "序号": "47",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "eyaltoledano/claude-task-master",
+   "GitHub 链接": "https://github.com/eyaltoledano/claude-task-master",
+   "Star(约)": "—",
+   "一句话介绍": "Task orchestration:把 PRD 拆成可执行任务",
+   "来源": ""
+  },
+  {
+   "序号": "48",
+   "分类": "子代理",
+   "仓库(Owner/Repo)": "VoltAgent/awesome-claude-code-subagents",
+   "GitHub 链接": "https://github.com/VoltAgent/awesome-claude-code-subagents",
+   "Star(约)": "~19k",
+   "一句话介绍": "100+ 专门子代理(全栈/DevOps/数据/设计)",
+   "来源": ""
+  },
+  {
+   "序号": "49",
+   "分类": "子代理",
+   "仓库(Owner/Repo)": "wshobson/agents",
+   "GitHub 链接": "https://github.com/wshobson/agents",
+   "Star(约)": "~34k",
+   "一句话介绍": "99 agents + 15 编排器 + 107 skills,67 个聚焦插件",
+   "来源": ""
+  },
+  {
+   "序号": "50",
+   "分类": "子代理",
+   "仓库(Owner/Repo)": "rahulvrane/awesome-claude-agents",
+   "GitHub 链接": "https://github.com/rahulvrane/awesome-claude-agents",
+   "Star(约)": "—",
+   "一句话介绍": "全面 Claude Code agents/框架目录",
+   "来源": ""
+  },
+  {
+   "序号": "51",
+   "分类": "子代理",
+   "仓库(Owner/Repo)": "0xfurai/claude-code-subagents",
+   "GitHub 链接": "https://github.com/0xfurai/claude-code-subagents",
+   "Star(约)": "—",
+   "一句话介绍": "100+ 专门子代理(按领域分)",
+   "来源": ""
+  },
+  {
+   "序号": "52",
+   "分类": "子代理",
+   "仓库(Owner/Repo)": "davepoon/claude-code-subagents-collection",
+   "GitHub 链接": "https://github.com/davepoon/claude-code-subagents-collection",
+   "Star(约)": "—",
+   "一句话介绍": "子代理集合 + CLI 管理工具",
+   "来源": ""
+  },
+  {
+   "序号": "53",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "qdhenry/Claude-Command-Suite",
+   "GitHub 链接": "https://github.com/qdhenry/Claude-Command-Suite",
+   "Star(约)": "—",
+   "一句话介绍": "148+ slash 命令 + 54 agents 综合工具包",
+   "来源": ""
+  },
+  {
+   "序号": "54",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "jeremylongshore/claude-code-plugins-plus-skills",
+   "GitHub 链接": "https://github.com/jeremylongshore/claude-code-plugins-plus-skills",
+   "Star(约)": "—",
+   "一句话介绍": "243 插件 hub,首个 100% 符合 2025 Skills schema",
+   "来源": ""
+  },
+  {
+   "序号": "55",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "wshobson/commands",
+   "GitHub 链接": "https://github.com/wshobson/commands",
+   "Star(约)": "—",
+   "一句话介绍": "57 个生产级 slash 命令,多代理编排",
+   "来源": ""
+  },
+  {
+   "序号": "56",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "mhattingpete/claude-skills-marketplace",
+   "GitHub 链接": "https://github.com/mhattingpete/claude-skills-marketplace",
+   "Star(约)": "—",
+   "一句话介绍": "Git 自动化/测试/代码审查 marketplace",
+   "来源": ""
+  },
+  {
+   "序号": "57",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "daymade/claude-code-skills",
+   "GitHub 链接": "https://github.com/daymade/claude-code-skills",
+   "Star(约)": "—",
+   "一句话介绍": "25 个生产级 skill marketplace",
+   "来源": ""
+  },
+  {
+   "序号": "58",
+   "分类": "写作/营销",
+   "仓库(Owner/Repo)": "coreyhaines31/marketingskills",
+   "GitHub 链接": "https://github.com/coreyhaines31/marketingskills",
+   "Star(约)": "—",
+   "一句话介绍": "营销/增长/SEO 技能集",
+   "来源": ""
+  },
+  {
+   "序号": "59",
+   "分类": "写作/营销",
+   "仓库(Owner/Repo)": "EgoAlpha/prompt-in-context-learning",
+   "GitHub 链接": "https://github.com/EgoAlpha/prompt-in-context-learning",
+   "Star(约)": "~2k",
+   "一句话介绍": "提示工程与上下文学习资源集",
+   "来源": ""
+  },
+  {
+   "序号": "60",
+   "分类": "写作/营销",
+   "仓库(Owner/Repo)": "dontriskit/awesome-ai-system-prompts",
+   "GitHub 链接": "https://github.com/dontriskit/awesome-ai-system-prompts",
+   "Star(约)": "~6k",
+   "一句话介绍": "顶级 AI 工具的系统提示词合集(ChatGPT/Claude/Manus/v0)",
+   "来源": ""
+  },
+  {
+   "序号": "61",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "czlonkowski/n8n-mcp",
+   "GitHub 链接": "https://github.com/czlonkowski/n8n-mcp",
+   "Star(约)": "—",
+   "一句话介绍": "n8n 工作流 MCP,让 agent 直接编排 n8n 流程",
+   "来源": ""
+  },
+  {
+   "序号": "62",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "github/awesome-copilot",
+   "GitHub 链接": "https://github.com/github/awesome-copilot",
+   "Star(约)": "~38k",
+   "一句话介绍": "GitHub Copilot 指令/agents/skills 配置合集",
+   "来源": ""
+  },
+  {
+   "序号": "63",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "anthropics/claude-plugins-official",
+   "GitHub 链接": "https://github.com/anthropics/claude-plugins-official",
+   "Star(约)": "~16k",
+   "一句话介绍": "Anthropic 官方插件/技能目录",
+   "来源": ""
+  },
+  {
+   "序号": "64",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "anthropics/claude-code-action",
+   "GitHub 链接": "https://github.com/anthropics/claude-code-action",
+   "Star(约)": "~7k",
+   "一句话介绍": "Claude Code 官方 GitHub Action,CI 里跑 AI 改代码",
+   "来源": ""
+  },
+  {
+   "序号": "65",
+   "分类": "官方/规范",
+   "仓库(Owner/Repo)": "anthropics/claude-code-security-review",
+   "GitHub 链接": "https://github.com/anthropics/claude-code-security-review",
+   "Star(约)": "~4k",
+   "一句话介绍": "AI 安全审查 GitHub Action",
+   "来源": ""
+  },
+  {
+   "序号": "66",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "travisvn/awesome-claude-skills",
+   "GitHub 链接": "https://github.com/travisvn/awesome-claude-skills",
+   "Star(约)": "~11k",
+   "一句话介绍": "精选 Claude skills 合集,覆盖前后端/数据/创作",
+   "来源": ""
+  },
+  {
+   "序号": "67",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "BehiSecc/awesome-claude-skills",
+   "GitHub 链接": "https://github.com/BehiSecc/awesome-claude-skills",
+   "Star(约)": "—",
+   "一句话介绍": "更新频繁的技能合集,追踪生态最新",
+   "来源": ""
+  },
+  {
+   "序号": "68",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "VoltAgent/awesome-claude-skills",
+   "GitHub 链接": "https://github.com/VoltAgent/awesome-claude-skills",
+   "Star(约)": "—",
+   "一句话介绍": "VoltAgent 维护,偏 Agent 应用技能",
+   "来源": ""
+  },
+  {
+   "序号": "69",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "karanb192/awesome-claude-skills",
+   "GitHub 链接": "https://github.com/karanb192/awesome-claude-skills",
+   "Star(约)": "—",
+   "一句话介绍": "社区精选 Claude 短清单,新手友好",
+   "来源": ""
+  },
+  {
+   "序号": "70",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "itgoyo/awesome-claude-code-skills",
+   "GitHub 链接": "https://github.com/itgoyo/awesome-claude-code-skills",
+   "Star(约)": "—",
+   "一句话介绍": "Claude Code 生态 Top200 按星标排行",
+   "来源": ""
+  },
+  {
+   "序号": "71",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "laolaoshiren/claude-code-skills-zh",
+   "GitHub 链接": "https://github.com/laolaoshiren/claude-code-skills-zh",
+   "Star(约)": "—",
+   "一句话介绍": "面向中文开发者精选/原创技能库,复制即装",
+   "来源": ""
+  },
+  {
+   "序号": "72",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "obviousworks/Claude-AI-skills-collection-2026",
+   "GitHub 链接": "https://github.com/obviousworks/Claude-AI-skills-collection-2026",
+   "Star(约)": "—",
+   "一句话介绍": "官方+社区 Claude Skills 2026 合集",
+   "来源": ""
+  },
+  {
+   "序号": "73",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "vijaythecoder/awesome-claude-agents",
+   "GitHub 链接": "https://github.com/vijaythecoder/awesome-claude-agents",
+   "Star(约)": "~4k",
+   "一句话介绍": "Claude agents/prompts 资源合集",
+   "来源": ""
+  },
+  {
+   "序号": "74",
+   "分类": "综合目录",
+   "仓库(Owner/Repo)": "x1xhlol/system-prompts-and-models-of-ai-tools",
+   "GitHub 链接": "https://github.com/x1xhlol/system-prompts-and-models-of-ai-tools",
+   "Star(约)": "~135k",
+   "一句话介绍": "各大 AI 工具系统提示词合集",
+   "来源": ""
+  },
+  {
+   "序号": "75",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "vercel-labs/agent-skills",
+   "GitHub 链接": "https://github.com/vercel-labs/agent-skills",
+   "Star(约)": "—",
+   "一句话介绍": "Vercel 团队工程最佳实践技能包(React/Next.js)",
+   "来源": ""
+  },
+  {
+   "序号": "76",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "vercel-labs/skills",
+   "GitHub 链接": "https://github.com/vercel-labs/skills",
+   "Star(约)": "—",
+   "一句话介绍": "Vercel 开源 skill 包管理 CLI(npx skills add)",
+   "来源": ""
+  },
+  {
+   "序号": "77",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "slavingia/skills",
+   "GitHub 链接": "https://github.com/slavingia/skills",
+   "Star(约)": "~7k",
+   "一句话介绍": "《The Minimalist Entrepreneur》作者 Sahil Lavingia 技能",
+   "来源": ""
+  },
+  {
+   "序号": "78",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "Jeffallan/claude-skills",
+   "GitHub 链接": "https://github.com/Jeffallan/claude-skills",
+   "Star(约)": "~8k",
+   "一句话介绍": "66 个全栈开发专用技能",
+   "来源": ""
+  },
+  {
+   "序号": "79",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "tw93/Waza",
+   "GitHub 链接": "https://github.com/tw93/Waza",
+   "Star(约)": "~2k",
+   "一句话介绍": "把已有的工程习惯变成技能",
+   "来源": ""
+  },
+  {
+   "序号": "80",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "softaworks/agent-toolkit",
+   "GitHub 链接": "https://github.com/softaworks/agent-toolkit",
+   "Star(约)": "~1k",
+   "一句话介绍": "精选 AI agent 技能合集",
+   "来源": ""
+  },
+  {
+   "序号": "81",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "EveryInc/compound-engineering-plugin",
+   "GitHub 链接": "https://github.com/EveryInc/compound-engineering-plugin",
+   "Star(约)": "~14k",
+   "一句话介绍": "Compound Engineering 官方插件",
+   "来源": ""
+  },
+  {
+   "序号": "82",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "openai/codex-plugin-cc",
+   "GitHub 链接": "https://github.com/openai/codex-plugin-cc",
+   "Star(约)": "~13k",
+   "一句话介绍": "OpenAI Codex 插件(Claude Code 兼容)",
+   "来源": ""
+  },
+  {
+   "序号": "83",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "Orchestra-Research/AI-Research-SKILLs",
+   "GitHub 链接": "https://github.com/Orchestra-Research/AI-Research-SKILLs",
+   "Star(约)": "~6k",
+   "一句话介绍": "AI 研究与工程技能库",
+   "来源": ""
+  },
+  {
+   "序号": "84",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "deanpeters/Product-Manager-Skills",
+   "GitHub 链接": "https://github.com/deanpeters/Product-Manager-Skills",
+   "Star(约)": "~3k",
+   "一句话介绍": "产品经理技能框架",
+   "来源": ""
+  },
+  {
+   "序号": "85",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "uditgoenka/autoresearch",
+   "GitHub 链接": "https://github.com/uditgoenka/autoresearch",
+   "Star(约)": "~3k",
+   "一句话介绍": "自主目标导向研究 skill",
+   "来源": ""
+  },
+  {
+   "序号": "86",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "Imbad0202/academic-research-skills",
+   "GitHub 链接": "https://github.com/Imbad0202/academic-research-skills",
+   "Star(约)": "~2k",
+   "一句话介绍": "学术研究技能",
+   "来源": ""
+  },
+  {
+   "序号": "87",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "twostraws/SwiftUI-Agent-Skill",
+   "GitHub 链接": "https://github.com/twostraws/SwiftUI-Agent-Skill",
+   "Star(约)": "~3k",
+   "一句话介绍": "SwiftUI agent 技能",
+   "来源": ""
+  },
+  {
+   "序号": "88",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "htdt/godogen",
+   "GitHub 链接": "https://github.com/htdt/godogen",
+   "Star(约)": "~2k",
+   "一句话介绍": "从描述生成 Godot 4 完整项目",
+   "来源": ""
+  },
+  {
+   "序号": "89",
+   "分类": "工程方法论",
+   "仓库(Owner/Repo)": "kodu-ai/claude-coder",
+   "GitHub 链接": "https://github.com/kodu-ai/claude-coder",
+   "Star(约)": "~5k",
+   "一句话介绍": "Kodu 自主编码 agent",
+   "来源": ""
+  },
+  {
+   "序号": "90",
+   "分类": "UI/UX 设计",
+   "仓库(Owner/Repo)": "Dammyjay93/interface-design",
+   "GitHub 链接": "https://github.com/Dammyjay93/interface-design",
+   "Star(约)": "~4k",
+   "一句话介绍": "界面设计工程化 skill",
+   "来源": ""
+  },
+  {
+   "序号": "91",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "eze-is/web-access",
+   "GitHub 链接": "https://github.com/eze-is/web-access",
+   "Star(约)": "~4k",
+   "一句话介绍": "完整联网能力 skill(三层通道+CDP)",
+   "来源": ""
+  },
+  {
+   "序号": "92",
+   "分类": "浏览器/测试",
+   "仓库(Owner/Repo)": "PleasePrompto/notebooklm-skill",
+   "GitHub 链接": "https://github.com/PleasePrompto/notebooklm-skill",
+   "Star(约)": "~5k",
+   "一句话介绍": "NotebookLM 技能",
+   "来源": ""
+  },
+  {
+   "序号": "93",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "thedotmack/claude-mem",
+   "GitHub 链接": "https://github.com/thedotmack/claude-mem",
+   "Star(约)": "~50k",
+   "一句话介绍": "跨会话记忆,自动压缩捕捉(SQLite+向量)",
+   "来源": ""
+  },
+  {
+   "序号": "94",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "gastownhall/beads",
+   "GitHub 链接": "https://github.com/gastownhall/beads",
+   "Star(约)": "~20k",
+   "一句话介绍": "Claude 记忆升级",
+   "来源": ""
+  },
+  {
+   "序号": "95",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "OthmanAdi/planning-with-files",
+   "GitHub 链接": "https://github.com/OthmanAdi/planning-with-files",
+   "Star(约)": "~18k",
+   "一句话介绍": "Manus 式持久化规划,计划写进 Markdown 文件",
+   "来源": ""
+  },
+  {
+   "序号": "96",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "backnotprop/plannotator",
+   "GitHub 链接": "https://github.com/backnotprop/plannotator",
+   "Star(约)": "~4k",
+   "一句话介绍": "计划标注与审查",
+   "来源": ""
+  },
+  {
+   "序号": "97",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "agenticnotetaking/arscontexta",
+   "GitHub 链接": "https://github.com/agenticnotetaking/arscontexta",
+   "Star(约)": "~3k",
+   "一句话介绍": "个性化知识系统,按你的思维方式组织",
+   "来源": ""
+  },
+  {
+   "序号": "98",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "gotalab/cc-sdd",
+   "GitHub 链接": "https://github.com/gotalab/cc-sdd",
+   "Star(约)": "~3k",
+   "一句话介绍": "规格驱动开发(SDD)工作流",
+   "来源": ""
+  },
+  {
+   "序号": "99",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "iannuttall/claude-sessions",
+   "GitHub 链接": "https://github.com/iannuttall/claude-sessions",
+   "Star(约)": "~1k",
+   "一句话介绍": "会话跟踪与文档",
+   "来源": ""
+  },
+  {
+   "序号": "100",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "mksglu/context-mode",
+   "GitHub 链接": "https://github.com/mksglu/context-mode",
+   "Star(约)": "~7k",
+   "一句话介绍": "上下文窗口优化",
+   "来源": ""
+  },
+  {
+   "序号": "101",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "drona23/claude-token-efficient",
+   "GitHub 链接": "https://github.com/drona23/claude-token-efficient",
+   "Star(约)": "~4k",
+   "一句话介绍": "输出精简,降低 token 冗长",
+   "来源": ""
+  },
+  {
+   "序号": "102",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "rtk-ai/rtk",
+   "GitHub 链接": "https://github.com/rtk-ai/rtk",
+   "Star(约)": "~24k",
+   "一句话介绍": "常用命令 token 消耗降 60-90% 的 CLI 代理",
+   "来源": ""
+  },
+  {
+   "序号": "103",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "mufeedvh/code2prompt",
+   "GitHub 链接": "https://github.com/mufeedvh/code2prompt",
+   "Star(约)": "~7k",
+   "一句话介绍": "代码库打包成单个 LLM prompt",
+   "来源": ""
+  },
+  {
+   "序号": "104",
+   "分类": "上下文/性能",
+   "仓库(Owner/Repo)": "tirth8205/code-review-graph",
+   "GitHub 链接": "https://github.com/tirth8205/code-review-graph",
+   "Star(约)": "~9k",
+   "一句话介绍": "本地代码知识图谱",
+   "来源": ""
+  },
+  {
+   "序号": "105",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "oraios/serena",
+   "GitHub 链接": "https://github.com/oraios/serena",
+   "Star(约)": "~22k",
+   "一句话介绍": "代码编辑 MCP 工具包(免费+开源)",
+   "来源": ""
+  },
+  {
+   "序号": "106",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "BeehiveInnovations/pal-mcp-server",
+   "GitHub 链接": "https://github.com/BeehiveInnovations/pal-mcp-server",
+   "Star(约)": "~11k",
+   "一句话介绍": "多模型 MCP server",
+   "来源": ""
+  },
+  {
+   "序号": "107",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "mcp-use/mcp-use",
+   "GitHub 链接": "https://github.com/mcp-use/mcp-use",
+   "Star(约)": "~9k",
+   "一句话介绍": "全栈 MCP 应用开发框架",
+   "来源": ""
+  },
+  {
+   "序号": "108",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "grab/cursor-talk-to-figma-mcp",
+   "GitHub 链接": "https://github.com/grab/cursor-talk-to-figma-mcp",
+   "Star(约)": "~6k",
+   "一句话介绍": "Cursor 连 Figma 的 MCP",
+   "来源": ""
+  },
+  {
+   "序号": "109",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "mcp-finder/best-mcp-servers-2026",
+   "GitHub 链接": "https://github.com/mcp-finder/best-mcp-servers-2026",
+   "Star(约)": "—",
+   "一句话介绍": "2026 最佳 MCP servers 榜单(分类+可靠度)",
+   "来源": ""
+  },
+  {
+   "序号": "110",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "blader/humanizer",
+   "GitHub 链接": "https://github.com/blader/humanizer",
+   "Star(约)": "~13k",
+   "一句话介绍": "去除 AI 写作痕迹 skill",
+   "来源": ""
+  },
+  {
+   "序号": "111",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "op7418/Humanizer-zh",
+   "GitHub 链接": "https://github.com/op7418/Humanizer-zh",
+   "Star(约)": "~6k",
+   "一句话介绍": "中文去 AI 味 skill",
+   "来源": ""
+  },
+  {
+   "序号": "112",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "AgriciDaniel/claude-seo",
+   "GitHub 链接": "https://github.com/AgriciDaniel/claude-seo",
+   "Star(约)": "~4k",
+   "一句话介绍": "通用 SEO skill",
+   "来源": ""
+  },
+  {
+   "序号": "113",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "TheCraigHewitt/seomachine",
+   "GitHub 链接": "https://github.com/TheCraigHewitt/seomachine",
+   "Star(约)": "~5k",
+   "一句话介绍": "长文 SEO 博客工作区",
+   "来源": ""
+  },
+  {
+   "序号": "114",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "zubair-trabzada/geo-seo-claude",
+   "GitHub 链接": "https://github.com/zubair-trabzada/geo-seo-claude",
+   "Star(约)": "~5k",
+   "一句话介绍": "地理定位 SEO skill",
+   "来源": ""
+  },
+  {
+   "序号": "115",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "dontbesilent2025/dbskill",
+   "GitHub 链接": "https://github.com/dontbesilent2025/dbskill",
+   "Star(约)": "~2k",
+   "一句话介绍": "商业诊断技能",
+   "来源": ""
+  },
+  {
+   "序号": "116",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "santifer/career-ops",
+   "GitHub 链接": "https://github.com/santifer/career-ops",
+   "Star(约)": "~32k",
+   "一句话介绍": "AI 求职系统",
+   "来源": ""
+  },
+  {
+   "序号": "117",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "czlonkowski/n8n-skills",
+   "GitHub 链接": "https://github.com/czlonkowski/n8n-skills",
+   "Star(约)": "~4k",
+   "一句话介绍": "构建 n8n 工作流技能",
+   "来源": ""
+  },
+  {
+   "序号": "118",
+   "分类": "垂直行业",
+   "仓库(Owner/Repo)": "mvanhorn/last30days-skill",
+   "GitHub 链接": "https://github.com/mvanhorn/last30days-skill",
+   "Star(约)": "~21k",
+   "一句话介绍": "跨 Reddit/X/YouTube/HN 热点调研 skill",
+   "来源": ""
+  },
+  {
+   "序号": "119",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "automazeio/ccpm",
+   "GitHub 链接": "https://github.com/automazeio/ccpm",
+   "Star(约)": "~8k",
+   "一句话介绍": "项目管理 skill 系统(GitHub Issues+worktree)",
+   "来源": ""
+  },
+  {
+   "序号": "120",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "ryoppippi/ccusage",
+   "GitHub 链接": "https://github.com/ryoppippi/ccusage",
+   "Star(约)": "~12k",
+   "一句话介绍": "Claude Code 用量分析 CLI",
+   "来源": ""
+  },
+  {
+   "序号": "121",
+   "分类": "插件/命令",
+   "仓库(Owner/Repo)": "teng-lin/notebooklm-py",
+   "GitHub 链接": "https://github.com/teng-lin/notebooklm-py",
+   "Star(约)": "~10k",
+   "一句话介绍": "NotebookLM Python API + skill",
+   "来源": ""
+  },
+  {
+   "序号": "122",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "davila7/claude-code-templates",
+   "GitHub 链接": "https://github.com/davila7/claude-code-templates",
+   "Star(约)": "~24k",
+   "一句话介绍": "Claude Code 配置模板 CLI",
+   "来源": ""
+  },
+  {
+   "序号": "123",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "SuperClaude-Org/SuperClaude_Framework",
+   "GitHub 链接": "https://github.com/SuperClaude-Org/SuperClaude_Framework",
+   "Star(约)": "~22k",
+   "一句话介绍": "认知角色+开发方法论框架",
+   "来源": ""
+  },
+  {
+   "序号": "124",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "OneRedOak/claude-code-workflows",
+   "GitHub 链接": "https://github.com/OneRedOak/claude-code-workflows",
+   "Star(约)": "~3k",
+   "一句话介绍": "最佳工作流合集",
+   "来源": ""
+  },
+  {
+   "序号": "125",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "github/gh-aw",
+   "GitHub 链接": "https://github.com/github/gh-aw",
+   "Star(约)": "~4k",
+   "一句话介绍": "GitHub Agentic Workflows",
+   "来源": ""
+  },
+  {
+   "序号": "126",
+   "分类": "DevOps/工作流",
+   "仓库(Owner/Repo)": "gsd-build/get-shit-done",
+   "GitHub 链接": "https://github.com/gsd-build/get-shit-done",
+   "Star(约)": "~51k",
+   "一句话介绍": "meta-prompting + spec 驱动开发系统",
+   "来源": ""
+  },
+  {
+   "序号": "127",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "shanraisshan/claude-code-best-practice",
+   "GitHub 链接": "https://github.com/shanraisshan/claude-code-best-practice",
+   "Star(约)": "~39k",
+   "一句话介绍": "Claude Code 最佳实践",
+   "来源": ""
+  },
+  {
+   "序号": "128",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "luongnv89/claude-howto",
+   "GitHub 链接": "https://github.com/luongnv89/claude-howto",
+   "Star(约)": "~25k",
+   "一句话介绍": "可视化示例驱动指南",
+   "来源": ""
+  },
+  {
+   "序号": "129",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "shareAI-lab/learn-claude-code",
+   "GitHub 链接": "https://github.com/shareAI-lab/learn-claude-code",
+   "Star(约)": "~52k",
+   "一句话介绍": "Bash 极简入门指南",
+   "来源": ""
+  },
+  {
+   "序号": "130",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "liyupi/ai-guide",
+   "GitHub 链接": "https://github.com/liyupi/ai-guide",
+   "Star(约)": "~11k",
+   "一句话介绍": "程序员鱼皮 AI 资源大全+Vibe 编程",
+   "来源": ""
+  },
+  {
+   "序号": "131",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "ykdojo/claude-code-tips",
+   "GitHub 链接": "https://github.com/ykdojo/claude-code-tips",
+   "Star(约)": "~7k",
+   "一句话介绍": "45 条 Claude Code 技巧",
+   "来源": ""
+  },
+  {
+   "序号": "132",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "davepoon/buildwithclaude",
+   "GitHub 链接": "https://github.com/davepoon/buildwithclaude",
+   "Star(约)": "~2k",
+   "一句话介绍": "Claude 项目聚合 hub",
+   "来源": ""
+  },
+  {
+   "序号": "133",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "KimYx0207/Claude-Code-x-OpenClaw-Guide-Zh",
+   "GitHub 链接": "https://github.com/KimYx0207/Claude-Code-x-OpenClaw-Guide-Zh",
+   "Star(约)": "~3k",
+   "一句话介绍": "中文完整教程(Claude Code+OpenClaw)",
+   "来源": ""
+  },
+  {
+   "序号": "134",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "zebbern/claude-code-guide",
+   "GitHub 链接": "https://github.com/zebbern/claude-code-guide",
+   "Star(约)": "~3k",
+   "一句话介绍": "从入门到高手指南",
+   "来源": ""
+  },
+  {
+   "序号": "135",
+   "分类": "教程/学习",
+   "仓库(Owner/Repo)": "coleam00/context-engineering-intro",
+   "GitHub 链接": "https://github.com/coleam00/context-engineering-intro",
+   "Star(约)": "~13k",
+   "一句话介绍": "上下文工程入门",
+   "来源": ""
+  },
+  {
+   "序号": "136",
+   "分类": "框架/平台",
+   "仓库(Owner/Repo)": "refly-ai/refly",
+   "GitHub 链接": "https://github.com/refly-ai/refly",
+   "Star(约)": "~7k",
+   "一句话介绍": "开源 agent skills builder(靠 vibe 定义技能)",
+   "来源": ""
+  },
+  {
+   "序号": "137",
+   "分类": "框架/平台",
+   "仓库(Owner/Repo)": "NousResearch/hermes-agent",
+   "GitHub 链接": "https://github.com/NousResearch/hermes-agent",
+   "Star(约)": "~71k",
+   "一句话介绍": "会成长的 agent",
+   "来源": ""
+  },
+  {
+   "序号": "138",
+   "分类": "框架/平台",
+   "仓库(Owner/Repo)": "HKUDS/nanobot",
+   "GitHub 链接": "https://github.com/HKUDS/nanobot",
+   "Star(约)": "~39k",
+   "一句话介绍": "轻量 AI 纳米 agent 编排框架",
+   "来源": ""
+  },
+  {
+   "序号": "139",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-playwright",
+   "GitHub 链接": "https://github.com/anthropics/mcp-playwright",
+   "Star(约)": "~35k",
+   "一句话介绍": "浏览器自动化 MCP（导航/点击/截图）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "140",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-fetch",
+   "GitHub 链接": "https://github.com/anthropics/mcp-fetch",
+   "Star(约)": "—",
+   "一句话介绍": "网页抓取转 markdown",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "141",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "firecrawl/mcp-server",
+   "GitHub 链接": "https://github.com/firecrawl/mcp-server",
+   "Star(约)": "—",
+   "一句话介绍": "带 JS 渲染的网页抓取 MCP（Firecrawl 官方）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "142",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "tavily-ai/tavily-mcp",
+   "GitHub 链接": "https://github.com/tavily-ai/tavily-mcp",
+   "Star(约)": "—",
+   "一句话介绍": "AI 优化的网页搜索 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "143",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-postgres",
+   "GitHub 链接": "https://github.com/anthropics/mcp-postgres",
+   "Star(约)": "—",
+   "一句话介绍": "PostgreSQL 只读 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "144",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-sqlite",
+   "GitHub 链接": "https://github.com/anthropics/mcp-sqlite",
+   "Star(约)": "—",
+   "一句话介绍": "SQLite 数据库 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "145",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-filesystem",
+   "GitHub 链接": "https://github.com/anthropics/mcp-filesystem",
+   "Star(约)": "—",
+   "一句话介绍": "本地文件系统 MCP（可配置访问控制）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "146",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-git",
+   "GitHub 链接": "https://github.com/anthropics/mcp-git",
+   "Star(约)": "—",
+   "一句话介绍": "本地 git 操作 MCP（读/搜索/操作仓库）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "147",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-slack",
+   "GitHub 链接": "https://github.com/anthropics/mcp-slack",
+   "Star(约)": "—",
+   "一句话介绍": "Slack 频道管理/消息 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "148",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-gdrive",
+   "GitHub 链接": "https://github.com/anthropics/mcp-gdrive",
+   "Star(约)": "—",
+   "一句话介绍": "Google Drive 文件访问/搜索 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "149",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-notion",
+   "GitHub 链接": "https://github.com/anthropics/mcp-notion",
+   "Star(约)": "—",
+   "一句话介绍": "Notion 页面/数据库 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "150",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-memory",
+   "GitHub 链接": "https://github.com/anthropics/mcp-memory",
+   "Star(约)": "—",
+   "一句话介绍": "知识图谱持久记忆 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "151",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-everart",
+   "GitHub 链接": "https://github.com/anthropics/mcp-everart",
+   "Star(约)": "—",
+   "一句话介绍": "AI 图片生成 MCP（EverArt）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "152",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-brave-search",
+   "GitHub 链接": "https://github.com/anthropics/mcp-brave-search",
+   "Star(约)": "—",
+   "一句话介绍": "Brave 网页/本地搜索 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "153",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-sequential-thinking",
+   "GitHub 链接": "https://github.com/anthropics/mcp-sequential-thinking",
+   "Star(约)": "—",
+   "一句话介绍": "分步推理 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "154",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/create-mcp-server",
+   "GitHub 链接": "https://github.com/anthropics/create-mcp-server",
+   "Star(约)": "—",
+   "一句话介绍": "创建 MCP server 的脚手架 CLI",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "155",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-python-sdk",
+   "GitHub 链接": "https://github.com/anthropics/mcp-python-sdk",
+   "Star(约)": "~23k",
+   "一句话介绍": "Python MCP SDK（官方参考实现）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "156",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anthropics/mcp-typescript-sdk",
+   "GitHub 链接": "https://github.com/anthropics/mcp-typescript-sdk",
+   "Star(约)": "~13k",
+   "一句话介绍": "TypeScript MCP SDK（官方参考实现）",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "157",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "microsoft/markitdown",
+   "GitHub 链接": "https://github.com/microsoft/markitdown",
+   "Star(约)": "~171k",
+   "一句话介绍": "文件转 markdown MCP（Microsoft 出品）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "158",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "microsoft/playwright-mcp",
+   "GitHub 链接": "https://github.com/microsoft/playwright-mcp",
+   "Star(约)": "~35k",
+   "一句话介绍": "Playwright 浏览器自动化 MCP（Microsoft 官方）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "159",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "awslabs/mcp",
+   "GitHub 链接": "https://github.com/awslabs/mcp",
+   "Star(约)": "~9k",
+   "一句话介绍": "AWS 最佳实践 MCP server 套件",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "160",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "cloudflare/mcp-server-cloudflare",
+   "GitHub 链接": "https://github.com/cloudflare/mcp-server-cloudflare",
+   "Star(约)": "~4k",
+   "一句话介绍": "Cloudflare 平台 MCP（Workers/KV/R2/D1）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "161",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "getsentry/sentry-mcp",
+   "GitHub 链接": "https://github.com/getsentry/sentry-mcp",
+   "Star(约)": "—",
+   "一句话介绍": "Sentry 错误追踪 MCP",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "162",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "linear/linear-mcp",
+   "GitHub 链接": "https://github.com/linear/linear-mcp",
+   "Star(约)": "—",
+   "一句话介绍": "Linear 项目管理 MCP（官方）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "163",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "ahujasid/blender-mcp",
+   "GitHub 链接": "https://github.com/ahujasid/blender-mcp",
+   "Star(约)": "~25k",
+   "一句话介绍": "Blender 3D 建模 MCP（提示词驱动）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "164",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "cameroncooke/XcodeBuildMCP",
+   "GitHub 链接": "https://github.com/cameroncooke/XcodeBuildMCP",
+   "Star(约)": "~6k",
+   "一句话介绍": "Xcode 集成 MCP（iOS/macOS 开发）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "165",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "lharries/whatsapp-mcp",
+   "GitHub 链接": "https://github.com/lharries/whatsapp-mcp",
+   "Star(约)": "~6k",
+   "一句话介绍": "WhatsApp 个人消息搜索/发送 MCP",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "166",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "MarkusPfundstein/mcp-obsidian",
+   "GitHub 链接": "https://github.com/MarkusPfundstein/mcp-obsidian",
+   "Star(约)": "~4k",
+   "一句话介绍": "Obsidian 笔记库 MCP",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "167",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "Muvon/octocode",
+   "GitHub 链接": "https://github.com/Muvon/octocode",
+   "Star(约)": "441",
+   "一句话介绍": "语义代码索引+知识图谱 MCP（13+ 语言）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "168",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "jlowin/fastmcp",
+   "GitHub 链接": "https://github.com/jlowin/fastmcp",
+   "Star(约)": "~27k",
+   "一句话介绍": "Python MCP 高级框架（70% Python MCP server 用它）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "169",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "mark3labs/mcp-go",
+   "GitHub 链接": "https://github.com/mark3labs/mcp-go",
+   "Star(约)": "~9k",
+   "一句话介绍": "Go MCP SDK（官方实现的灵感来源）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "170",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "socialrouter/mcp",
+   "GitHub 链接": "https://github.com/socialrouter/mcp",
+   "Star(约)": "—",
+   "一句话介绍": "统一社交媒体数据 API MCP（LinkedIn/IG/X/Reddit/TikTok 等）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "171",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "posteverywhere/mcp",
+   "GitHub 链接": "https://github.com/posteverywhere/mcp",
+   "Star(约)": "—",
+   "一句话介绍": "多平台社媒定时发布 MCP（自然语言调度）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "172",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "keturiosakys/bluesky-context",
+   "GitHub 链接": "https://github.com/keturiosakys/bluesky-context",
+   "Star(约)": "—",
+   "一句话介绍": "Bluesky 社交 MCP",
+   "来源": "awesome-mcp-servers-2026"
+  },
+  {
+   "序号": "173",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "nerding-io/n8n-nodes-mcp",
+   "GitHub 链接": "https://github.com/nerding-io/n8n-nodes-mcp",
+   "Star(约)": "~3k",
+   "一句话介绍": "n8n 工作流 MCP 节点",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "174",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "modelcontextprotocol/inspector",
+   "GitHub 链接": "https://github.com/modelcontextprotocol/inspector",
+   "Star(约)": "~10k",
+   "一句话介绍": "MCP 可视化测试工具（官方）",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "175",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "lastmile-ai/mcp-agent",
+   "GitHub 链接": "https://github.com/lastmile-ai/mcp-agent",
+   "Star(约)": "~8k",
+   "一句话介绍": "用 MCP 构建 agent 的 Python 框架",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "176",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "StacklokLabs/toolhive",
+   "GitHub 链接": "https://github.com/StacklokLabs/toolhive",
+   "Star(约)": "~2k",
+   "一句话介绍": "MCP server 容器化部署/管理工具",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "177",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "anaisbetts/mcp-installer",
+   "GitHub 链接": "https://github.com/anaisbetts/mcp-installer",
+   "Star(约)": "~1k",
+   "一句话介绍": "帮你装其他 MCP server 的安装器",
+   "来源": "AlexMili/Awesome-MCP"
+  },
+  {
+   "序号": "178",
+   "分类": "插件/工具",
+   "仓库(Owner/Repo)": "zeshuochen/bilibili-summarizer",
+   "GitHub 链接": "https://github.com/zeshuochen/bilibili-summarizer",
+   "Star(约)": "—",
+   "一句话介绍": "B 站视频总结 skill（中文自媒体实测推荐）",
+   "来源": "中文自媒体/B站推荐"
+  },
+  {
+   "序号": "179",
+   "分类": "插件/工具",
+   "仓库(Owner/Repo)": "pyros-projects/limitless",
+   "GitHub 链接": "https://github.com/pyros-projects/limitless",
+   "Star(约)": "—",
+   "一句话介绍": "「比 NZT-48 还强」的 Claude Code 插件集合",
+   "来源": "中文自媒体/B站推荐"
+  },
+  {
+   "序号": "180",
+   "分类": "插件/工具",
+   "仓库(Owner/Repo)": "ihuzaifashoukat/x-use",
+   "GitHub 链接": "https://github.com/ihuzaifashoukat/x-use",
+   "Star(约)": "—",
+   "一句话介绍": "浏览器原生 X/Twitter AI agent（多账号/MCP-ready/免 X API key）",
+   "来源": "中文自媒体/B站推荐"
+  },
+  {
+   "序号": "181",
+   "分类": "插件/工具",
+   "仓库(Owner/Repo)": "SpaceZephyr/read-buddy",
+   "GitHub 链接": "https://github.com/SpaceZephyr/read-buddy",
+   "Star(约)": "—",
+   "一句话介绍": "阅读 agent skill（网页/RSS/YouTube/X/飞书文档/OCR/播客）",
+   "来源": "中文自媒体/B站推荐"
+  },
+  {
+   "序号": "182",
+   "分类": "插件/工具",
+   "仓库(Owner/Repo)": "weaiwai/trove-ai",
+   "GitHub 链接": "https://github.com/weaiwai/trove-ai",
+   "Star(约)": "—",
+   "一句话介绍": "中文互联网 AI 稍后读 + 知识库",
+   "来源": "中文自媒体/B站推荐"
+  },
+  {
+   "序号": "183",
+   "分类": "插件/工具",
+   "仓库(Owner/Repo)": "yoanbernabeuproducthunt-skills",
+   "GitHub 链接": "https://github.com/yoanbernabeuproducthunt-skills",
+   "Star(约)": "—",
+   "一句话介绍": "Product Hunt 上的 Claude skills 精选",
+   "来源": "中文自媒体/B站推荐"
+  },
+  {
+   "序号": "184",
+   "分类": "MCP 工具",
+   "仓库(Owner/Repo)": "pierrebrunelle/mcp-server-openai",
+   "GitHub 链接": "https://github.com/pierrebrunelle/mcp-server-openai",
+   "Star(约)": "—",
+   "一句话介绍": "从 Claude 直接调用 OpenAI 模型",
+   "来源": "AlexMili/Awesome-MCP"
+  }
+ ]
+}

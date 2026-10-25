@@ -1,0 +1,464 @@
+{
+ "header": [
+  "序号",
+  "★推荐源数",
+  "分类",
+  "仓库",
+  "GitHub 链接",
+  "Star",
+  "一句话描述",
+  "推荐来源"
+ ],
+ "rows": [
+  {
+   "序号": "1",
+   "★推荐源数": "5",
+   "分类": "MCP 工具",
+   "仓库": "farion1231/cc-switch",
+   "GitHub 链接": "https://github.com/farion1231/cc-switch",
+   "Star": "43700",
+   "一句话描述": "跨平台桌面 All-in-One Claude Code 助手工具",
+   "推荐来源": "subagent1_英awesome; subagent2_中文; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "2",
+   "★推荐源数": "5",
+   "分类": "子代理",
+   "仓库": "bytedance/deer-flow",
+   "GitHub 链接": "https://github.com/bytedance/deer-flow",
+   "Star": "15000",
+   "一句话描述": "深度研究框架,带网页搜索和 Python 执行",
+   "推荐来源": "subagent1_英awesome; subagent2_中文; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "3",
+   "★推荐源数": "4",
+   "分类": "子代理",
+   "仓库": "code-yeongyu/oh-my-openagent",
+   "GitHub 链接": "https://github.com/code-yeongyu/oh-my-openagent",
+   "Star": "51100",
+   "一句话描述": "多 harness agent OS,layered over OpenCode/Codex/Pi",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "4",
+   "★推荐源数": "4",
+   "分类": "框架/平台",
+   "仓库": "ruvnet/ruflo",
+   "GitHub 链接": "https://github.com/ruvnet/ruflo",
+   "Star": "31500",
+   "一句话描述": "云原生部署的领先 agent 编排平台",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "5",
+   "★推荐源数": "4",
+   "分类": "子代理",
+   "仓库": "Yeachan-Heo/oh-my-claudecode",
+   "GitHub 链接": "https://github.com/Yeachan-Heo/oh-my-claudecode",
+   "Star": "28200",
+   "一句话描述": "Team-first 多 agent 编排框架 for Claude Code",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "6",
+   "★推荐源数": "4",
+   "分类": "子代理",
+   "仓库": "smtg-ai/claude-squad",
+   "GitHub 链接": "https://github.com/smtg-ai/claude-squad",
+   "Star": "7000",
+   "一句话描述": "像管理团队一样管理多个 AI 终端代理",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "7",
+   "★推荐源数": "4",
+   "分类": "子代理",
+   "仓库": "Doriandarko/maestro",
+   "GitHub 链接": "https://github.com/Doriandarko/maestro",
+   "Star": "4300",
+   "一句话描述": "Opus 智能编排的多 agent 协调器",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "8",
+   "★推荐源数": "4",
+   "分类": "MCP 工具",
+   "仓库": "looplj/axonhub",
+   "GitHub 链接": "https://github.com/looplj/axonhub",
+   "Star": "3000",
+   "一句话描述": "开源 AI 网关,支持 100+ LLM 内置 fail-over",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "9",
+   "★推荐源数": "4",
+   "分类": "MCP 工具",
+   "仓库": "router-for-me/CLIProxyAPI",
+   "GitHub 链接": "https://github.com/router-for-me/CLIProxyAPI",
+   "Star": "25500",
+   "一句话描述": "包装 Gemini CLI/Antigravity/ChatGPT Codex 的代理",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "10",
+   "★推荐源数": "4",
+   "分类": "MCP 工具",
+   "仓库": "ericc-ch/copilot-api",
+   "GitHub 链接": "https://github.com/ericc-ch/copilot-api",
+   "Star": "3600",
+   "一句话描述": "把 GitHub Copilot 转为 OpenAI/Anthropic API 兼容 server",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "11",
+   "★推荐源数": "4",
+   "分类": "MCP 工具",
+   "仓库": "steipete/CodexBar",
+   "GitHub 链接": "https://github.com/steipete/CodexBar",
+   "Star": "10600",
+   "一句话描述": "OpenAI Codex 和 Claude Code 使用统计显示",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "12",
+   "★推荐源数": "4",
+   "分类": "框架/平台",
+   "仓库": "danny-avila/LibreChat",
+   "GitHub 链接": "https://github.com/danny-avila/LibreChat",
+   "Star": "35600",
+   "一句话描述": "增强版 ChatGPT 克隆:Agents/MCP/DeepSeek 等",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "13",
+   "★推荐源数": "4",
+   "分类": "MCP 工具",
+   "仓库": "superset-sh/superset",
+   "GitHub 链接": "https://github.com/superset-sh/superset",
+   "Star": "9500",
+   "一句话描述": "AI Agents 时代的编辑器 - 运行 AI 军队",
+   "推荐来源": "subagent1_英awesome; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "14",
+   "★推荐源数": "4",
+   "分类": "安全/审计",
+   "仓库": "NVIDIA/SkillSpector",
+   "GitHub 链接": "https://github.com/NVIDIA/SkillSpector",
+   "Star": "250",
+   "一句话描述": "NVIDIA 出品的 AI 代理 skill 安全扫描器",
+   "推荐来源": "subagent1_英awesome; subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "15",
+   "★推荐源数": "4",
+   "分类": "MCP 工具",
+   "仓库": "Panniantong/Agent-Reach",
+   "GitHub 链接": "https://github.com/Panniantong/Agent-Reach",
+   "Star": "78958",
+   "一句话描述": "给 Agent 提供跨多平台联网研究能力",
+   "推荐来源": "subagent2_中文; subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "16",
+   "★推荐源数": "3",
+   "分类": "MCP 工具",
+   "仓库": "wonderwhy-er/DesktopCommanderMCP",
+   "GitHub 链接": "https://github.com/wonderwhy-er/DesktopCommanderMCP",
+   "Star": "9510",
+   "一句话描述": "终端控制/文件搜索/diff 编辑 MCP",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "17",
+   "★推荐源数": "3",
+   "分类": "框架/平台",
+   "仓库": "langgenius/dify",
+   "GitHub 链接": "https://github.com/langgenius/dify",
+   "Star": "154500",
+   "一句话描述": "LLM 应用和代理的可视化编排",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "18",
+   "★推荐源数": "3",
+   "分类": "DevOps/工作流",
+   "仓库": "daytonaio/daytona",
+   "GitHub 链接": "https://github.com/daytonaio/daytona",
+   "Star": "22000",
+   "一句话描述": "AI 生成代码的弹性基础设施",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "19",
+   "★推荐源数": "3",
+   "分类": "DevOps/工作流",
+   "仓库": "AgentOps-AI/agentops",
+   "GitHub 链接": "https://github.com/AgentOps-AI/agentops",
+   "Star": "4000",
+   "一句话描述": "代理的监控/成本跟踪/基准测试 SDK",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "20",
+   "★推荐源数": "3",
+   "分类": "框架/平台",
+   "仓库": "The-Pocket/PocketFlow",
+   "GitHub 链接": "https://github.com/The-Pocket/PocketFlow",
+   "Star": "6000",
+   "一句话描述": "极简 100 行 LLM 框架 for 代理/工作流/RAG",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "21",
+   "★推荐源数": "3",
+   "分类": "子代理",
+   "仓库": "QwenLM/qwen-code",
+   "GitHub 链接": "https://github.com/QwenLM/qwen-code",
+   "Star": "27700",
+   "一句话描述": "阿里 Qwen 官方 CLI 代理 for Qwen coder 模型",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "22",
+   "★推荐源数": "3",
+   "分类": "子代理",
+   "仓库": "letta-ai/letta-code",
+   "GitHub 链接": "https://github.com/letta-ai/letta-code",
+   "Star": "3200",
+   "一句话描述": "记忆优先 CLI 编码代理,基于 Letta 平台",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "23",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "Mintplex-Labs/anything-llm",
+   "GitHub 链接": "https://github.com/Mintplex-Labs/anything-llm",
+   "Star": "28000",
+   "一句话描述": "一站式 AI 代理构建器,带 RAG 和 UI",
+   "推荐来源": "subagent1_英awesome; direct_api; qq_combine"
+  },
+  {
+   "序号": "24",
+   "★推荐源数": "3",
+   "分类": "插件/命令",
+   "仓库": "Graphify-Labs/graphify",
+   "GitHub 链接": "https://github.com/Graphify-Labs/graphify",
+   "Star": "6000",
+   "一句话描述": "把任意目录(代码/SQL/PDF/视频)转成可查询知识图谱的 Claude Skill",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "25",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "Egonex-AI/Understand-Anything",
+   "GitHub 链接": "https://github.com/Egonex-AI/Understand-Anything",
+   "Star": "81860",
+   "一句话描述": "理解任意内容(代码/视频/PDF)的 AI 助手工具",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "26",
+   "★推荐源数": "3",
+   "分类": "UI/UX 设计",
+   "仓库": "Leonxlnx/taste-skill",
+   "GitHub 链接": "https://github.com/Leonxlnx/taste-skill",
+   "Star": "85613",
+   "一句话描述": "阻止 AI 输出无聊/模板化内容,给前端/UI 加品味的拦截规则",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "27",
+   "★推荐源数": "3",
+   "分类": "上下文/性能",
+   "仓库": "supermemoryai/supermemory",
+   "GitHub 链接": "https://github.com/supermemoryai/supermemory",
+   "Star": "29504",
+   "一句话描述": "分布式 Memory API,知识管理与客服记忆系统",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "28",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "herdrdev/herdr",
+   "GitHub 链接": "https://github.com/herdrdev/herdr",
+   "Star": "36931",
+   "一句话描述": "终端 Agent 多路复用器,像 tmux 管理多个 Agent",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "29",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "calesthio/OpenMontage",
+   "GitHub 链接": "https://github.com/calesthio/OpenMontage",
+   "Star": "56770",
+   "一句话描述": "World's first open-source agentic 视频生产系统,12 流水线+52 工具+400+ Skills",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "30",
+   "★推荐源数": "3",
+   "分类": "插件/命令",
+   "仓库": "tt-a1i/archify",
+   "GitHub 链接": "https://github.com/tt-a1i/archify",
+   "Star": "55436",
+   "一句话描述": "AI 架构图生成基础设施,JSON IR+可交互 HTML+PR Delta diff",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "31",
+   "★推荐源数": "3",
+   "分类": "综合目录",
+   "仓库": "rohitg00/awesome-claude-code-toolkit",
+   "GitHub 链接": "https://github.com/rohitg00/awesome-claude-code-toolkit",
+   "Star": "1700",
+   "一句话描述": "135 agents + 35 skills + 42 commands + 176 plugins 的工程化配套",
+   "推荐来源": "subagent2_中文; direct_api; qq_combine"
+  },
+  {
+   "序号": "32",
+   "★推荐源数": "3",
+   "分类": "教程/学习",
+   "仓库": "FlorianBruniaux/claude-code-ultimate-guide",
+   "GitHub 链接": "https://github.com/FlorianBruniaux/claude-code-ultimate-guide",
+   "Star": "3200",
+   "一句话描述": "Claude Code 终极指南,文档巨细,从入门到高阶",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "33",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "NanmiCoder/cc-haha",
+   "GitHub 链接": "https://github.com/NanmiCoder/cc-haha",
+   "Star": "5900",
+   "一句话描述": "Claude Code 泄露源码本地可运行版本",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "34",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "golutra/golutra",
+   "GitHub 链接": "https://github.com/golutra/golutra",
+   "Star": "3000",
+   "一句话描述": "AI Agent 多模态生成式媒体技能(图/视频/音频)",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "35",
+   "★推荐源数": "3",
+   "分类": "MCP 工具",
+   "仓库": "Wei-Shaw/sub2api",
+   "GitHub 链接": "https://github.com/Wei-Shaw/sub2api",
+   "Star": "12100",
+   "一句话描述": "Sub2API-CRS2 一站式开源中转服务",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "36",
+   "★推荐源数": "3",
+   "分类": "MCP 工具",
+   "仓库": "su-kaka/gcli2api",
+   "GitHub 链接": "https://github.com/su-kaka/gcli2api",
+   "Star": "4500",
+   "一句话描述": "GeminiCLI + Antigravity 转 OpenAI/GEMINI/Anthropic API",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "37",
+   "★推荐源数": "3",
+   "分类": "MCP 工具",
+   "仓库": "qixing-jk/all-api-hub",
+   "GitHub 链接": "https://github.com/qixing-jk/all-api-hub",
+   "Star": "2900",
+   "一句话描述": "New API 兼容中转站账号管理:余额看板/自动签到/密钥导出/网页测试",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "38",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "CherryHQ/cherry-studio",
+   "GitHub 链接": "https://github.com/CherryHQ/cherry-studio",
+   "Star": "43400",
+   "一句话描述": "AI生产力工作室,智能聊天/自治代理/300+ 助手,统一接入前沿 LLM",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "39",
+   "★推荐源数": "3",
+   "分类": "AI 工具",
+   "仓库": "matt1398/claude-devtools",
+   "GitHub 链接": "https://github.com/matt1398/claude-devtools",
+   "Star": "3100",
+   "一句话描述": "Claude Code 缺失的 DevTools",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "40",
+   "★推荐源数": "3",
+   "分类": "官方/规范",
+   "仓库": "asgeirtj/system_prompts_leaks",
+   "GitHub 链接": "https://github.com/asgeirtj/system_prompts_leaks",
+   "Star": "38200",
+   "一句话描述": "提取 ChatGPT(GPT-5.4/5.3/Codex)、Claude 等 AI 工具的系统提示词",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "41",
+   "★推荐源数": "3",
+   "分类": "DevOps/工作流",
+   "仓库": "UfoMiao/zcf",
+   "GitHub 链接": "https://github.com/UfoMiao/zcf",
+   "Star": "5900",
+   "一句话描述": "Claude Code 配置和工作流工具(中文友好)",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "42",
+   "★推荐源数": "3",
+   "分类": "垂直行业",
+   "仓库": "wanshuiyin/Auto-claude-code-research-in-sleep",
+   "GitHub 链接": "https://github.com/wanshuiyin/Auto-claude-code-research-in-sleep",
+   "Star": "6400",
+   "一句话描述": "ARIS(Auto-Research-In-Sleep):跨模型 review loop/想法生成的轻量 Markdown skill",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "43",
+   "★推荐源数": "3",
+   "分类": "上下文/性能",
+   "仓库": "cytostack/openwolf",
+   "GitHub 链接": "https://github.com/cytostack/openwolf",
+   "Star": "6200",
+   "一句话描述": "Claude Code 中间件:锐化上下文/减少 token,业界 Reddit 提到最多",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "44",
+   "★推荐源数": "3",
+   "分类": "综合目录",
+   "仓库": "quemsah/awesome-claude-plugins",
+   "GitHub 链接": "https://github.com/quemsah/awesome-claude-plugins",
+   "Star": "480",
+   "一句话描述": "用 n8n 工作流监控 Claude Code 插件采用度数据,自动更新",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  },
+  {
+   "序号": "45",
+   "★推荐源数": "3",
+   "分类": "子代理",
+   "仓库": "stablyai/orca",
+   "GitHub 链接": "https://github.com/stablyai/orca",
+   "Star": "63639",
+   "一句话描述": "Orca ADE:并行编码代理开发环境(桌面/移动/远程 runtime)",
+   "推荐来源": "subagent3_KOL; direct_api; qq_combine"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "baseURL": "https://aigcbox.com.cn/relay/v1",
+  "apiKey": "sk-xm-e67dc879ed1b63531ab1beef0265af2f",
+  "model": "qwen-plus",
+  "tokensPerPoint": 5000,
+  "inviteCodes": [],
+  "rechargeUrl": "https://aigcbox.com.cn/relay"
+}

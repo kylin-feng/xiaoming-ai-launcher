@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill酒馆</title>
+  <link rel="stylesheet" href="hljs.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="logo-img" src="assets/logo.webp" alt="Skill酒馆" />
+        <div class="brand-text">
+          <div class="brand-name">Skill酒馆</div>
+          <div class="brand-sub">分享 · 执行</div>
+        </div>
+      </div>
+
+      <div class="side-section conv-section">
+        <div class="side-title">
+          <span>对话</span>
+          <button class="new-btn" id="btn-new" title="新对话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button> <button class="new-btn" id="btn-new-folder" title="新建文件夹" style="margin-left:2px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+        </div>
+        <div class="conv-list" id="conv-list"></div>
+      </div>
+
+      <div class="side-section skill-section">
+        <div class="side-title">
+          <span>技能</span>
+          <span class="side-title-right">
+            <span class="side-count" id="skill-count">0</span>
+            <button class="new-btn" id="btn-import-local" title="导入本地技能文件夹（含 SKILL.md 的目录）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5c0-1.1.9-2 2-2h4l2 2.5h8c1.1 0 2 .9 2 2v8c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2z"/><path d="M12 11v5M9.5 13.5L12 11l2.5 2.5"/></svg></button>
+          </span>
+        </div>
+        <input type="text" class="skill-search" id="skill-search" placeholder="搜索技能（名称或用途）" />
+        <div class="skill-list" id="skill-list"></div>
+        <div class="side-hint">默认技能内置同步 · 点文件夹图标导入本地技能</div>
+      </div>
+
+      <div class="side-footer">
+        <button class="side-btn" id="btn-guide">教程</button>
+        <button class="side-btn" id="btn-refresh-skills">刷新技能列表</button>
+        <button class="side-btn" id="btn-settings">设置</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title" id="topbar-title">新对话</div>
+        <div class="topbar-right">
+          <div class="topbar-model" id="topbar-model">未配置模型</div>
+          <button class="icon-btn" id="btn-clear" title="清空对话">清空</button>
+        </div>
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="empty-state" id="empty-state">
+          <img class="empty-logo-img" src="assets/logo.webp" alt="Skill酒馆" />
+          <div class="empty-title">Skill酒馆</div>
+          <div class="empty-sub">点左侧技能开始，聊出好方法就存成技能。</div>
+        </div>
+      </div>
+
+      <div class="composer-area">
+        <div class="slash-menu" id="slash-menu" hidden></div>
+        <div class="at-menu" id="at-menu" hidden></div>
+        <div class="active-skills" id="active-skills" hidden></div>
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="输入消息，回车发送（@选技能 · /命令 · Shift+回车换行）"></textarea>
+          <button id="btn-send" class="send-btn" title="发送"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12L20 4.5l-3 7.5 3 7.5z"/><path d="M4.5 12h9"/></svg></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-mask" id="settings-mask" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">设置</div>
+        <button class="modal-close" id="btn-close" title="关闭" onclick="closeSettings()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>使用方式</span>
+          <select id="cfg-mode">
+            <option value="relay">官方算力（默认）</option>
+            <option value="own">自备 Key</option>
+          </select>
+        </label>
+
+        <div id="own-key-fields">
+          <label class="field">
+            <span>服务商</span>
+            <select id="cfg-provider"></select>
+          </label>
+          <label class="field">
+            <span>API Base URL</span>
+            <input id="cfg-base" type="text" placeholder="https://api.deepseek.com" />
+          </label>
+          <label class="field">
+            <span>模型名称</span>
+            <input id="cfg-model" type="text" placeholder="deepseek-flash" />
+          </label>
+          <label class="field">
+            <span>API Key</span>
+            <input id="cfg-key" type="password" placeholder="sk-..." />
+          </label>
+          <label class="field">
+            <span>温度（0-2）</span>
+            <input id="cfg-temp" type="number" step="0.1" min="0" max="2" />
+          </label>
+        </div>
+
+        <div id="relay-fields">
+          <label class="field">
+            <span>邀请码</span>
+            <div class="invite-row">
+              <input id="cfg-invite" type="text" placeholder="输入邀请码激活官方算力" />
+              <button class="btn-secondary" id="btn-activate" type="button">激活</button>
+            </div>
+          </label>
+          <div class="relay-hint" id="invite-status">未激活：输入邀请码才能使用官方算力。</div>
+          <label class="field">
+            <span>模型</span>
+            <select id="cfg-relay-model">
+              <option value="qwen-plus">qwen-plus（性价比，默认）</option>
+              <option value="qwen-max">qwen-max（最强）</option>
+              <option value="qwen3-coder-plus">qwen3-coder-plus（代码）</option>
+              <option value="MiniMax-M2">MiniMax-M2</option>
+              <option value="MiniMax-M1">MiniMax-M1</option>
+              <option value="doubao-seed-1-6-250615">doubao-seed-1-6（豆包）</option>
+              <option value="doubao-seed-1-6-flash-250615">doubao-seed-1-6-flash（快/便宜）</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>自定义指令（可选，会注入给 AI）</span>
+          <textarea id="cfg-custom" rows="3" placeholder="例如：你是一位严谨的财务助手，回答需给出数据来源…"></textarea>
+        </label>
+
+        <div class="cfg-divider"></div>
+        <div class="cfg-section-title">
+          飞书连接器
+          <span class="cfg-section-badge" id="feishu-badge" hidden>已绑定</span>
+        </div>
+        <div class="relay-hint">
+          绑定后，Skill酒馆可以通过飞书给同事或群发消息。需要你在飞书开放平台创建一个「自建应用」，拿到 App ID 和 App Secret，并给应用开通「获取用户 userid」「以应用身份发消息」「获取群组信息」权限、把机器人拉进目标群。
+        </div>
+        <label class="field">
+          <span>App ID</span>
+          <input id="cfg-feishu-appid" type="text" placeholder="cli_xxxxxxxxxxxxxxxx" autocomplete="off" />
+        </label>
+        <label class="field">
+          <span>App Secret</span>
+          <input id="cfg-feishu-secret" type="password" placeholder="应用凭证密钥" autocomplete="off" />
+        </label>
+        <div class="feishu-row">
+          <button class="btn-secondary" id="btn-feishu-test" type="button">测试连接</button>
+          <button class="btn-secondary" id="btn-feishu-unbind" type="button" hidden>解绑</button>
+          <span class="feishu-status" id="feishu-status"></span>
+        </div>
+        <div class="cfg-divider"></div>
+        <div class="cfg-section-title">
+          密码库
+          <span class="cfg-section-badge" id="vault-badge" hidden>已解锁</span>
+        </div>
+        <div class="relay-hint">
+          AES-256 本地加密保存账号密码。AI 只能通过「占位符注入」使用密码，永远看不到明文；10 分钟无操作自动上锁；主密码忘了无法找回。
+        </div>
+        <div class="feishu-row">
+          <input id="vault-master" type="password" placeholder="主密码（首次输入即创建）" autocomplete="off" />
+          <button class="btn-secondary" id="btn-vault-unlock" type="button">解锁 / 创建</button>
+          <button class="btn-secondary" id="btn-vault-lock" type="button" hidden>锁定</button>
+        </div>
+        <div id="vault-entries"></div>
+        <div class="feishu-row" id="vault-add-row" hidden>
+          <input id="vault-site" type="text" placeholder="站点，如 github.com" autocomplete="off" />
+          <input id="vault-user" type="text" placeholder="用户名" autocomplete="off" />
+          <input id="vault-pass" type="password" placeholder="密码" autocomplete="off" />
+          <button class="btn-secondary" id="btn-vault-add" type="button">新增</button>
+        </div>
+        <span class="feishu-status" id="vault-status"></span>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="btn-test" type="button">测试连接</button>
+        <button class="btn-primary" id="btn-save">保存</button>
+      </div>
+      <div class="test-result" id="test-result" hidden></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="skill-warn-mask" hidden>
+    <div class="modal skill-warn-modal">
+      <div class="modal-head">
+        <div class="modal-title">同时激活多个技能？</div>
+        <button class="modal-close" id="skill-warn-close" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="skill-warn-text">当前已激活「<span id="skill-warn-current"></span>」。再激活「<span id="skill-warn-new"></span>」后，两个技能的完整指引都会注入每次对话：</div>
+        <ul class="skill-warn-list">
+          <li>产生大量额外 token 消耗（每轮对话都携带）</li>
+          <li>分散模型注意力，任务完成质量可能下降</li>
+        </ul>
+        <div class="skill-warn-text">不建议同时激活多个技能，通常一次一个即可。</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="skill-warn-cancel" type="button">取消</button>
+        <button class="btn-primary" id="skill-warn-confirm" type="button">仍要激活</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我的技能：管理面板（查看 / 编辑 / 改分类 / 删除 / 新建） -->
+  <div class="modal-mask" id="skill-mgr-mask" hidden>
+    <div class="modal skill-mgr-modal">
+      <div class="modal-head">
+        <div class="modal-title">管理我的技能</div>
+        <button class="modal-close" id="skill-mgr-close" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body" id="skill-mgr-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="guide-mask" hidden>
+    <div class="modal guide-modal">
+      <div class="modal-head">
+        <div class="modal-title">快速上手</div>
+        <button class="modal-close" id="guide-close" title="关闭"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="guide-step">
+          <span class="guide-num">1</span>
+          <div class="guide-text"><div class="guide-t">点技能</div><div class="guide-d">左侧点一个技能，激活后直接按它执行。</div><img class="guide-img" src="assets/guide-1.png" alt="点技能" /></div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">2</span>
+          <div class="guide-text"><div class="guide-t">存技能</div><div class="guide-d">激活后输入框上方出现标签，聊出好方法就说「存成技能」。</div><img class="guide-img" src="assets/guide-2.png" alt="存技能" /></div>
+        </div>
+        <div class="guide-step">
+          <span class="guide-num">3</span>
+          <div class="guide-text"><div class="guide-t">管技能</div><div class="guide-d">「我的技能」里点管理，改分类、编辑、删除。</div><img class="guide-img" src="assets/guide-3.png" alt="管技能" /></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-secondary" id="guide-skip" type="button">跳过</button>
+        <button class="btn-primary" id="guide-start" type="button">开始使用</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="icons.js"></script>
+  <script src="skill-i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
