@@ -207,6 +207,7 @@ const HANDLERS = {
     });
     return { ok: true, started: true };
   },
+  'agents:launch': (id) => agentsLib.launchAgent(String(id || '')),
   'vault:status': () => ({ ...vaultMod.status(), entries: vaultMod.isUnlocked() ? vaultMod.listEntries() : undefined }),
   'vault:create': (master) => wrapVault(() => ({ ok: vaultMod.createVault(String(master || '')) })),
   'vault:unlock': (master) => wrapVault(() => ({ ok: vaultMod.unlock(String(master || '')) })),

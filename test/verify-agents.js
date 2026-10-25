@@ -58,6 +58,17 @@ function ok(cond, msg) {
   ok(html.includes('agents-list') && html.includes('AI 启动器'), '侧边栏启动器面板');
   ok(html.includes('小鸣AI启动器'), '品牌更名为小鸣AI启动器');
 
+  // 6.5 启动与服务探测
+  ok(agentsSrc.includes('function launchAgent'), 'launchAgent 实现（新终端拉起 TUI）');
+  ok(agentsSrc.includes('function probePort'), 'probePort 端口探测（openclaw/dsh web 在线检测）');
+  ok(/service:.*port: 18789/s.test(agentsSrc) || agentsSrc.includes('port: 18789'), 'openclaw Control UI 端口注册');
+  ok(agentsSrc.includes('port: 3080'), 'dsh Web UI 端口注册');
+  ok(idx.includes('agents:launch'), 'server 注册 agents:launch 通道');
+  ok(api.includes('launchAgent'), 'api.js 暴露 launchAgent');
+  ok(app.includes('agent-launch') && app.includes('agent-web'), 'UI 启动/Web 按钮');
+  const portUp = await agentsLib.probePort(5188).catch(() => false);
+  ok(portUp === true || portUp === false, 'probePort 可调用（对自身端口测试: ' + portUp + '）');
+
   console.log('\n========== 结果 ==========');
   console.log('通过: ' + pass + '  失败: ' + fail);
   process.exit(fail ? 1 : 0);

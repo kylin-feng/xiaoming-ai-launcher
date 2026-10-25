@@ -166,6 +166,7 @@
     // AI 启动器
     listAgents: function () { return invoke('agents:list'); },
     installAgent: function (id, proxy) { return invoke('agents:install', id, proxy); },
+    launchAgent: function (id) { return invoke('agents:launch', id); },
     kbReindex: function () { return invoke('kb:reindex'); },
     // 个人密码库
     vaultStatus: function () { return invoke('vault:status'); },

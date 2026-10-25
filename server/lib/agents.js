@@ -34,6 +34,7 @@ const AGENT_REGISTRY = [
       unix: 'npm install -g --ignore-scripts @earendil-works/pi-coding-agent',
     },
     note: '装完即为本应用的 pi 模式后端；模型配置在 ~/.pi/agent/models.json',
+    launchTui: 'pi',
   },
   {
     id: 'dsh',
@@ -48,6 +49,8 @@ const AGENT_REGISTRY = [
       unix: 'npm install -g @deepseek-ai/dsh',
     },
     note: 'TUI: dsh；Web UI: dsh web（3080 端口）',
+    launchTui: 'dsh',
+    service: { name: 'Web UI', port: 3080, url: 'http://127.0.0.1:3080' },
   },
   {
     id: 'hermes',
@@ -63,6 +66,7 @@ const AGENT_REGISTRY = [
     },
     winAlt: '桌面安装包更稳：官网下载 .appinstaller 双击安装（写入 %LOCALAPPDATA%\\hermes）',
     note: '交互式 TUI（hermes --tui），无官方无头模式；装好后从启动器打开',
+    launchTui: 'hermes --tui',
   },
   {
     id: 'openclaw',
@@ -77,6 +81,8 @@ const AGENT_REGISTRY = [
       unix: 'curl -fsSL https://openclaw.ai/install.ps1 -o /tmp/oc-install.ps1 2>/dev/null || curl -fsSL https://openclaw.ai/install.sh | bash',
     },
     note: '装完跑 openclaw 引导；Control UI 默认 http://127.0.0.1:18789',
+    launchTui: 'openclaw',
+    service: { name: 'Control UI', port: 18789, url: 'http://127.0.0.1:18789' },
   },
 ];
 
@@ -100,6 +106,38 @@ function runDetect(bin, args, timeoutMs = 8000) {
   });
 }
 
+// ---------------- 服务端口探测（openclaw 网关 / dsh web） ----------------
+const net = require('net');
+function probePort(port, host = '127.0.0.1', timeoutMs = 700) {
+  return new Promise((resolve) => {
+    const sock = new net.Socket();
+    const done = (v) => { try { sock.destroy(); } catch {} resolve(v); };
+    sock.setTimeout(timeoutMs);
+    sock.once('connect', () => done(true));
+    sock.once('timeout', () => done(false));
+    sock.once('error', () => done(false));
+    sock.connect(port, host);
+  });
+}
+
+// ---------------- 在新终端窗口拉起 TUI ----------------
+function launchAgent(id) {
+  const agent = AGENT_REGISTRY.find((a) => a.id === id);
+  if (!agent || !agent.launchTui) return { ok: false, error: '该运行时没有可启动的 TUI' };
+  try {
+    if (IS_WIN) {
+      // start "标题" cmd /k 命令：开一个可见终端窗口并保持
+      spawn('cmd', ['/c', 'start', id, 'cmd', '/k', agent.launchTui], { windowsHide: false, detached: true, stdio: 'ignore' }).unref();
+    } else {
+      const terms = ['x-terminal-emulator', 'gnome-terminal', 'konsole', 'xterm'];
+      spawn(terms[0], ['-e', agent.launchTui], { detached: true, stdio: 'ignore' }).unref();
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
 async function listAgents() {
   const results = await Promise.all(
     AGENT_REGISTRY.map(async (a) => {
@@ -109,7 +147,14 @@ async function listAgents() {
       } catch {
         version = null;
       }
+      let serviceUp = false;
+      if (version && a.service) {
+        try { serviceUp = await probePort(a.service.port); } catch {}
+      }
       return {
+        serviceUp,
+        serviceUrl: a.service ? a.service.url : '',
+        serviceName: a.service ? a.service.name : '',
         id: a.id,
         name: a.name,
         zh: a.zh,
@@ -212,4 +257,4 @@ function installAgentPs(id, { onLog, onDone, proxy } = {}) {
   });
 }
 
-module.exports = { AGENT_REGISTRY, listAgents, installAgent: installAgentPs, installing: () => [...installing] };
+module.exports = { AGENT_REGISTRY, listAgents, installAgent: installAgentPs, launchAgent, probePort, installing: () => [...installing] };

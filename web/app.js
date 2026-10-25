@@ -2072,21 +2072,36 @@ function renderAgents() {
     const row = document.createElement('div');
     row.className = 'agent-row' + (a.installed ? ' installed' : '');
     row.id = 'agent-' + a.id;
+    let ops = '';
+    if (a.installed) {
+      if (a.serviceUp && a.serviceUrl) {
+        ops += '<button class="btn-secondary agent-web" data-id="' + a.id + '" title="' + escapeHtml(a.serviceUrl) + '">Web</button>';
+      }
+      ops += '<button class="btn-secondary agent-launch" data-id="' + a.id + '" title="在新终端打开 TUI">启动</button>';
+    } else {
+      ops += '<button class="btn-secondary agent-install" data-id="' + a.id + '">安装</button>';
+    }
     row.innerHTML =
       '<span class="agent-icon">' + a.icon + '</span>' +
       '<div class="agent-body">' +
       '<div class="agent-name">' + escapeHtml(a.name) +
       (a.installed ? ' <span class="agent-ver" title="' + escapeHtml(a.version) + '">' + escapeHtml(String(a.version).slice(0, 14)) + '</span>' : '') +
+      (a.serviceUp ? ' <span class="agent-svc" title="' + escapeHtml(a.serviceUrl) + '">服务在线</span>' : '') +
       '</div>' +
       '<div class="agent-desc" title="' + escapeHtml(a.zh) + '">' + escapeHtml(a.zh) + '</div>' +
-      '</div>' +
-      (a.installed
-        ? '<span class="agent-ok" title="' + escapeHtml(a.note || '') + '">已装</span>'
-        : '<button class="btn-secondary agent-install" data-id="' + a.id + '">安装</button>');
+      '</div>' + ops;
     const btn = row.querySelector('.agent-install');
-    if (btn) {
-      btn.onclick = () => installAgent(a.id, btn);
-    }
+    if (btn) btn.onclick = () => installAgent(a.id, btn);
+    const lb = row.querySelector('.agent-launch');
+    if (lb) lb.onclick = async () => {
+      lb.disabled = true;
+      const r = await window.api.launchAgent(a.id);
+      lb.disabled = false;
+      if (r && r.ok) { lb.textContent = '已打开'; setTimeout(() => (lb.textContent = '启动'), 1500); }
+      else alert((r && r.error) || '启动失败');
+    };
+    const wb = row.querySelector('.agent-web');
+    if (wb) wb.onclick = () => window.open(a.serviceUrl, '_blank');
     box.appendChild(row);
   }
 }

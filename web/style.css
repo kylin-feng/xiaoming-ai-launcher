@@ -897,3 +897,11 @@ body.dark .proc {
   font-size: 10px; color: var(--text-muted); opacity: .65;
 }
 .conv-item .conv-move { margin-left: 0; }
+
+.agent-svc {
+  font-size: 10px; color: #5a9a6e; background: rgba(90,154,110,.14);
+  border-radius: 6px; padding: 0 5px; margin-left: 4px;
+}
+.agent-launch, .agent-web {
+  flex: none; font-size: 11px; padding: 2px 8px; border-radius: 8px; margin-left: 4px;
+}
