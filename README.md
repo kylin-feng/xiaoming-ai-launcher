@@ -1,6 +1,6 @@
-# Skill酒馆 (Skill Tavern)
+# 小鸣AI启动器 (Xiaoming AI Launcher)
 
-> 小鸣帮你 · 内置 Skill 系统的个人 AI 工作站。前后端分离架构：`server/`（Node 后端，零依赖）+ `web/`（原生 JS 前端）+ `desktop/`（Electron 薄壳，可选）。
+> 一键装好你的 AI 军团：**pi / DeepSeek Harness / Hermes / OpenClaw** 一键安装与统一管理，各配内置技能。前后端分离架构：`server/`（Node 后端，零依赖）+ `web/`（原生 JS 前端）+ `desktop/`（Electron 薄壳，可选）。
 
 [![CI](https://img.shields.io/badge/CI-github--actions-blue)](.github/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE) [![Node](https://img.shields.io/badge/node-%3E%3D18-orange)](package.json)
 
@@ -39,6 +39,19 @@ npm test          # 全量回归（14 个测试脚本，500+ 断言，无需真�
 ```
 
 **关键设计**：前端从不直接依赖 Electron；桌面版 = 同一个 Web 前端 + 本地后端进程。删除确认等交互经 SSE 跨进程往返（代码层硬拦，不靠提示词自觉）。
+
+## AI 启动器
+
+侧边栏「AI 启动器」探测版本、一键安装（进度实时流式）、装完自动刷新：
+
+| 运行时 | 安装方式 | 集成 |
+|---|---|---|
+| 🥧 Pi Agent | npm（应用内置内核 1.4.0） | pi 模式后端 + run_agent 直调 |
+| 🐋 DeepSeek Harness | npm | run_agent + 内置技能 |
+| ☤ Hermes Agent | 官方 install.sh / 桌面包 | 内置技能（交互式 TUI） |
+| 🦞 OpenClaw | 官方 install.ps1 / install.sh | run_agent 无头消息 + 内置技能 |
+
+每个运行时配一篇内置技能（SKILL.md），对话里问"用 pi 改代码 / 这几家有什么区别"即可获得使用指引。
 
 ## 功能
 
