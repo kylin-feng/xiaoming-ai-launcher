@@ -3,11 +3,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { api } from '@/lib/api';
 import { cn, relTime } from '@/lib/utils';
 import type { AgentInfo, Conversation, Skill } from '@/types';
 import {
-  ChevronDown, ChevronRight, FolderPlus, Plus, RefreshCw, Search, Settings, Sparkles, Trash2,
+  ChevronDown, ChevronRight, FolderPlus, Plus, Search, Settings, Sparkles, Trash2,
 } from 'lucide-react';
 
 interface Props {
@@ -31,7 +30,6 @@ export default function Sidebar(p: Props) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [catCollapsed, setCatCollapsed] = useState<Record<string, boolean>>({});
   const [skillQuery, setSkillQuery] = useState('');
-  const [installLog, setInstallLog] = useState<Record<string, string>>({});
 
   const sorted = useMemo(() => [...p.convs].sort((a, b) => b.updatedAt - a.updatedAt), [p.convs]);
   const groups = useMemo(() => {
@@ -67,22 +65,6 @@ export default function Sidebar(p: Props) {
     return g;
   }, [p.skills]);
 
-  async function install(id: string) {
-    setInstallLog((m: Record<string, string>) => ({ ...m, [id]: '安装中…' }));
-    await api.installAgent(id);
-    // 进度经 connectEvents；这里轮询兜底
-    const t = setInterval(() => {
-      api.listAgents().then((l: AgentInfo[]) => {
-        const a = l.find((x) => x.id === id);
-        if (a?.installed) {
-          clearInterval(t);
-          setInstallLog((m) => ({ ...m, [id]: '' }));
-          p.onRefreshAgents();
-        }
-      });
-    }, 3000);
-    setTimeout(() => clearInterval(t), 300000);
-  }
 
   return (
     <aside className="flex w-72 flex-col border-r bg-muted/30">
@@ -123,45 +105,6 @@ export default function Sidebar(p: Props) {
               {!collapsed[f] && (groups.get(f) || []).map((c) => <ConvItem key={c.id} c={c} active={c.id === p.curId} {...p} />)}
             </div>
           ))}
-        </section>
-
-        {/* AI 启动器 */}
-        <section className="mt-3 px-2">
-          <div className="flex items-center px-2 py-1.5 text-xs text-muted-foreground">
-            AI 启动器
-            <Button variant="ghost" size="icon" className="ml-auto h-6 w-6" onClick={p.onRefreshAgents} title="重新探测"><RefreshCw className="h-3 w-3" /></Button>
-          </div>
-          <div className="space-y-1 px-1">
-            {p.agents.map((a) => (
-              <div key={a.id} className="group rounded-lg px-2 py-1.5 hover:bg-accent/50">
-                <div className="flex items-center gap-2">
-                  <span className="text-base">{a.icon}</span>
-                  <div className="min-w-0 flex-1 leading-tight">
-                    <div className="flex items-center gap-1.5 text-xs font-medium">
-                      <span className="truncate">{a.name}</span>
-                      {a.installed ? (
-                        <Badge variant="success" className="px-1 py-0 text-[9px]">{a.version.slice(0, 10)}</Badge>
-                      ) : null}
-                      {a.serviceUp ? <Badge variant="secondary" className="px-1 py-0 text-[9px]">在线</Badge> : null}
-                    </div>
-                    <div className="truncate text-[10px] text-muted-foreground" title={a.zh}>{a.zh}</div>
-                  </div>
-                  {a.installed ? (
-                    <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
-                      {a.serviceUp && a.serviceUrl ? (
-                        <Button variant="secondary" size="sm" className="h-6 px-2 text-[10px]" onClick={() => window.open(a.serviceUrl, '_blank')}>Web</Button>
-                      ) : null}
-                      <Button variant="secondary" size="sm" className="h-6 px-2 text-[10px]" onClick={() => api.launchAgent(a.id)}>启动</Button>
-                    </div>
-                  ) : (
-                    <Button size="sm" className="h-6 px-2 text-[10px]" onClick={() => install(a.id)}>安装</Button>
-                  )}
-                </div>
-                {installLog[a.id] ? <div className="mt-1 text-[10px] text-muted-foreground">{installLog[a.id]}</div> : null}
-              </div>
-            ))}
-            {!p.agents.length && <div className="px-2 text-[11px] text-muted-foreground">探测中…</div>}
-          </div>
         </section>
 
         {/* 技能区：分类分组 */}

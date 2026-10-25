@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { api } from '@/lib/api';
+
 import type { AppConfig } from '@/types';
 import { Copy, Lock, LockOpen, Trash2 } from 'lucide-react';
 
@@ -151,6 +151,9 @@ export default function SettingsDialog(p: Props) {
           <p className="text-[11px] text-muted-foreground">AES-256 本地加密；AI 只能占位符注入使用，永远看不到明文；10 分钟自动上锁。</p>
         </section>
 
+        {/* AI 启动器 */}
+        <AgentsSection />
+
         <div className="flex justify-end border-t pt-4">
           <Button onClick={save}>保存</Button>
         </div>
@@ -160,3 +163,77 @@ export default function SettingsDialog(p: Props) {
 }
 
 interface VaultEntry { id: string; site: string; username: string; notes?: string }
+
+// ---------- AI 启动器（从 Sidebar 移入设置） ----------
+import { api } from '@/lib/api';
+import type { AgentInfo } from '@/types';
+import { RefreshCw } from 'lucide-react';
+
+function AgentsSection() {
+  const [agents, setAgents] = useState<AgentInfo[]>([]);
+  const [installLog, setInstallLog] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    api.listAgents().then((l: AgentInfo[]) => setAgents(l || [])).catch(() => {});
+  }, []);
+
+  async function install(id: string) {
+    setInstallLog((m) => ({ ...m, [id]: '安装中…' }));
+    await api.installAgent(id);
+    const t = setInterval(() => {
+      api.listAgents().then((l: AgentInfo[]) => {
+        const a = l.find((x) => x.id === id);
+        if (a?.installed) {
+          clearInterval(t);
+          setAgents(l);
+          setInstallLog((m) => ({ ...m, [id]: '' }));
+        }
+      });
+    }, 3000);
+    setTimeout(() => clearInterval(t), 300000);
+  }
+
+  return (
+    <section className="space-y-3 border-t pt-4">
+      <div className="flex items-center gap-2">
+        <h3 className="text-sm font-semibold">AI 启动器</h3>
+        <span className="text-[11px] text-muted-foreground">一键装好你的 AI 军团</span>
+        <Button variant="ghost" size="icon" className="ml-auto h-6 w-6" onClick={() => api.listAgents().then((l: AgentInfo[]) => setAgents(l || []))} title="重新探测">
+          <RefreshCw className="h-3 w-3" />
+        </Button>
+      </div>
+      <div className="space-y-2">
+        {agents.map((a) => (
+          <div key={a.id} className="flex items-center gap-3 rounded-lg border p-2.5">
+            <span className="text-xl">{a.icon}</span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 text-sm font-medium">
+                {a.name}
+                {a.installed ? (
+                  <Badge variant="success" className="text-[9px]">{a.version.slice(0, 12)}</Badge>
+                ) : null}
+                {a.serviceUp ? <Badge variant="secondary" className="text-[9px]">服务在线</Badge> : null}
+              </div>
+              <div className="truncate text-xs text-muted-foreground" title={a.zh}>{a.zh}</div>
+              {a.note ? <div className="mt-0.5 text-[10px] text-muted-foreground opacity-70">{a.note}</div> : null}
+            </div>
+            <div className="flex shrink-0 gap-1.5">
+              {a.installed ? (
+                <>
+                  {a.serviceUp && a.serviceUrl ? (
+                    <Button variant="outline" size="sm" className="h-7" onClick={() => window.open(a.serviceUrl, '_blank')}>Web</Button>
+                  ) : null}
+                  <Button variant="secondary" size="sm" className="h-7" onClick={() => api.launchAgent(a.id)}>启动</Button>
+                </>
+              ) : (
+                <Button size="sm" className="h-7" onClick={() => install(a.id)}>安装</Button>
+              )}
+            </div>
+            {installLog[a.id] ? <div className="text-[10px] text-muted-foreground">{installLog[a.id]}</div> : null}
+          </div>
+        ))}
+        {!agents.length && <div className="py-3 text-center text-xs text-muted-foreground">探测中…</div>}
+      </div>
+    </section>
+  );
+}
