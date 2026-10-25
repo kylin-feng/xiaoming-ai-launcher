@@ -114,8 +114,19 @@ var mimeTypes = map[string]string{
 	".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2",
 }
 
+// webDir：React 版（web-react/，若已构建）优先，可用 CODEMING_WEB_DIR 覆盖
+func webDir() string {
+	if d := os.Getenv("CODEMING_WEB_DIR"); d != "" {
+		return d
+	}
+	if _, err := os.Stat(filepath.Join(ROOT, "web-react", "index.html")); err == nil {
+		return filepath.Join(ROOT, "web-react")
+	}
+	return filepath.Join(ROOT, "web")
+}
+
 func serveStatic(w http.ResponseWriter, rel string) {
-	abs := filepath.Join(ROOT, "web", filepath.FromSlash(rel))
+	abs := filepath.Join(webDir(), filepath.FromSlash(rel))
 	data, err := os.ReadFile(abs)
 	if err != nil {
 		writeJSON(w, 404, map[string]string{"error": "not found"})

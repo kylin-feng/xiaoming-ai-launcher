@@ -15,7 +15,9 @@
     "pack": "electron-builder --win --x64",
     "serve": "node server/index.js",
     "serve-go": "go run ./goserver",
-    "build-go": "go build -o goserver/xiaoming-server.exe ./goserver"
+    "build-go": "go build -o goserver/xiaoming-server.exe ./goserver",
+    "web:dev": "npm --prefix webapp run dev",
+    "web:build": "npm --prefix webapp run build"
   },
   "dependencies": {
     "highlight.js": "^11.12.0",

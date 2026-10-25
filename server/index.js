@@ -8,6 +8,10 @@ const fs = require('fs');
 const path = require('path');
 
 const { ROOT, USER_DATA } = require('./core/paths.js');
+
+// 前端目录：React 版（web-react/，若已构建）优先，CODEMING_WEB_DIR 可覆盖
+const WEB_DIR = process.env.CODEMING_WEB_DIR
+  || (fs.existsSync(path.join(ROOT, 'web-react', 'index.html')) ? path.join(ROOT, 'web-react') : path.join(ROOT, 'web'));
 const configApi = require('./core/config.js');
 const skillsApi = require('./core/skills.js');
 const memoryApi = require('./core/memory.js');
@@ -273,13 +277,13 @@ const server = http.createServer(async (req, res) => {
 
   try {
     if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
-      return serveStatic(res, path.join(ROOT, 'web', 'index.html'));
+      return serveStatic(res, path.join(WEB_DIR, 'index.html'));
     }
 
     // 前端静态资源（web/ 下任意相对路径，防穿越；/api 与 /desktop 保留给路由）
     if (req.method === 'GET' && !p.startsWith('/api/') && !p.startsWith('/desktop') && /^\/[A-Za-z0-9_][A-Za-z0-9_./-]*$/.test(p) && !p.includes('..')) {
-      const abs = path.resolve(ROOT, 'web', p.slice(1));
-      const webRoot = path.join(ROOT, 'web');
+      const abs = path.resolve(WEB_DIR, p.slice(1));
+      const webRoot = WEB_DIR;
       if (abs === webRoot || abs.startsWith(webRoot + path.sep)) {
         return serveStatic(res, abs);
       }
