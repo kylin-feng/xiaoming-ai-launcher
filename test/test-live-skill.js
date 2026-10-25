@@ -1,7 +1,7 @@
 // CodeMing - 真实中转 + Skill 工具调用端到端验证
 const fs = require('fs');
 const path = require('path');
-const { runChat } = require('../llm.js');
+const { runChat } = require('../server/lib/llm.js');
 
 const relay = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'relay.default.json'), 'utf8'));
 const cfg = { baseURL: relay.baseURL, apiKey: relay.apiKey, model: relay.model, temperature: 0.5 };

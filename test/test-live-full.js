@@ -1,7 +1,7 @@
 // CodeMing - 真实中转完整能力实测：tools + compaction + 分支 + 模型切换
 const fs = require('fs');
 const path = require('path');
-const { runChat } = require('../llm.js');
+const { runChat } = require('../server/lib/llm.js');
 
 const relay = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'relay.default.json'), 'utf8'));
 
@@ -67,7 +67,7 @@ async function streamOnce(label, messages, opts = {}) {
 
   // ④ Compaction：长对话压缩
   console.log('\n=== ④ Compaction 模拟 ===');
-  const { requestLLM } = require('../llm.js');
+  const { requestLLM } = require('../server/lib/llm.js');
   try {
     const res = await requestLLM([
       { role: 'system', content: '把下面对话压缩成 80 字内的摘要，保留关键信息。' },

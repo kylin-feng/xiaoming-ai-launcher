@@ -2,7 +2,7 @@
   "name": "codeming",
   "version": "0.1.0",
   "description": "Skill酒馆 - 专注 Skill 的分享与执行",
-  "main": "main.js",
+  "main": "desktop/main.js",
   "author": "Skill酒馆",
   "license": "MIT",
   "scripts": {
@@ -13,7 +13,7 @@
     "mock": "node test/mock-llm.js",
     "pi": "pi --mode rpc --no-session",
     "pack": "electron-builder --win --x64",
-    "serve": "node server/web-server.js"
+    "serve": "node server/index.js"
   },
   "dependencies": {
     "highlight.js": "^11.12.0",
@@ -31,23 +31,15 @@
       "output": "dist"
     },
     "files": [
-      "main.js",
-      "preload.js",
-      "pi-client.js",
-      "llm.js",
-      "tools.js",
-      "github-skills.js",
-      "custom-skills.js",
-      "browser-automation.js",
-      "local-apps.js",
-      "feishu.js",
-      "logger.js",
-      "relay.default.json",
-      "renderer/**/*",
+      "desktop/**/*",
+      "server/**/*",
+      "web/**/*",
+      "skills/**/*",
+      "prompts/**/*",
       "pi-extension/**/*",
-      "node_modules/**/*",
-      "kb.js",
-      "vault.js"
+      "relay.default.json",
+      "package.json",
+      "node_modules/**/*"
     ],
     "extraResources": [
       {

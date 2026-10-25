@@ -2,7 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const kb = require('../kb.js');
+const kb = require('../server/lib/kb.js');
 
 let pass = 0;
 let fail = 0;

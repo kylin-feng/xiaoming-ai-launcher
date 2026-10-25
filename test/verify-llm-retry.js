@@ -2,7 +2,7 @@
 // 覆盖：5xx 自动重试 / 网络抖动重试 / 4xx 不重试 / 重试用尽提示 / onRetry 回调 / abort 不重试
 'use strict';
 
-const llm = require('../llm.js');
+const llm = require('../server/lib/llm.js');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {

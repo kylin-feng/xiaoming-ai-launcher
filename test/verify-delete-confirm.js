@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
-const { executeTool, looksLikeDeleteCommand, DELETE_CANCELLED_MSG } = require('../tools.js');
+const { executeTool, looksLikeDeleteCommand, DELETE_CANCELLED_MSG } = require('../server/lib/tools.js');
 
 let pass = 0, fail = 0;
 function assert(cond, msg) {

@@ -4,7 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { parseFrontmatter, parseSkillMd, formatStars } = require('../github-skills.js');
+const { parseFrontmatter, parseSkillMd, formatStars } = require('../server/lib/github-skills.js');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {
@@ -39,8 +39,8 @@ ok(parsed.body === '# PDF 技能正文\n步骤一二三。', 'parseSkillMd body 
 const noFm = parseSkillMd('# 只有正文');
 ok(noFm.body === '# 只有正文' && Object.keys(noFm.meta).length === 0, '无 frontmatter 容错');
 
-// ---- 4. 搜索过滤谓词（与 renderer/app.js renderSkills 同实现，含中文字段）----
-const I18N = require('../renderer/skill-i18n.js');
+// ---- 4. 搜索过滤谓词（与 web/app.js renderSkills 同实现，含中文字段）----
+const I18N = require('../web/skill-i18n.js');
 function skillZh(s) { return I18N.zhOf(s); }
 function filterSkills(skills, query) {
   const q = query.trim().toLowerCase();
@@ -97,7 +97,7 @@ for (const [k, v] of Object.entries(I18N.MAP)) {
 ok(i18nBad.length === 0, '全部译名/译述含中文且无 emoji' + (i18nBad.length ? '：' + i18nBad.join('; ') : ''));
 
 // ---- 5. SVG 图标库：线条 SVG、无文字、无 emoji ----
-const Icons = require('../renderer/icons.js');
+const Icons = require('../web/icons.js');
 const svgDoc = Icons.iconFor({ name: 'docx', description: 'Word 文档' });
 ok(svgDoc.startsWith('<svg') && svgDoc.includes('stroke="currentColor"'), 'docx → 线条 SVG（stroke currentColor）');
 ok(svgDoc.includes('fill="none"'), 'SVG 无填充（线条风格）');
@@ -135,33 +135,34 @@ ok(iconKey({ name: 'zzz', description: 'write a weekly report' }) === 'chart', '
 const fallback = Icons.iconFor({ name: 'zzz-unknown' });
 ok(fallback.startsWith('<svg') && !/[A-Za-z\u4e00-\u9fff]/.test(fallback.replace(/<[^>]+>/g, '')), '未知技能兜底为纯线条 SVG（无文字内容）');
 // 图标库自身无 emoji
-const iconsSrc = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'icons.js'), 'utf8');
+const iconsSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'icons.js'), 'utf8');
 ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u.test(iconsSrc), 'icons.js 源码无 emoji');
 
 // ---- 6. 渲染层不再用文字徽章，且双语（中文为主 + 英文 GitHub 标识为辅）----
-const appJs = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
+const appJs = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.js'), 'utf8');
 ok(!appJs.includes("charAt(0).toUpperCase()"), 'app.js 无「首字母文字 logo」逻辑');
 ok(appJs.includes('Icons.iconFor'), 'app.js 使用 SVG 图标库');
 ok(appJs.includes('skill-star') && appJs.includes('starsText'), 'app.js 渲染 star 数徽标');
 ok(!/[\u{1F300}-\u{1FAFF}\u{FE0F}]/u.test(appJs), 'app.js 无 emoji');
 ok(appJs.includes('SkillI18n') && appJs.includes('skillZh'), 'app.js 接入中文译表');
 ok(appJs.includes('skill-name-zh') && appJs.includes('skill-name-en'), 'app.js 双语名称（中文主 + 英文辅）');
-const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
 ok(indexHtml.includes('skill-i18n.js'), 'index.html 引入 skill-i18n.js');
-const cssSrc = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'style.css'), 'utf8');
+const cssSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'style.css'), 'utf8');
 ok(cssSrc.includes('.skill-name-zh') && cssSrc.includes('.skill-name-en'), 'style.css 有双语名称样式');
 
 // ---- 7. 系统提示词含 SVG 图标规范 ----
-const llmSrc = fs.readFileSync(path.join(__dirname, '..', 'llm.js'), 'utf8');
+const llmSrc = fs.readFileSync(path.join(__dirname, '..', 'server', 'lib', 'llm.js'), 'utf8');
 ok(llmSrc.includes('线条风格的 SVG') && llmSrc.includes('严禁用文字当 logo'), 'llm.js 系统提示词含 SVG 图标规范');
-const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-ok(mainSrc.includes('严禁文字 logo'), 'main.js PI_OUTPUT_RULES 含 SVG 图标规范');
+const readServer = () => ['server/index.js', 'server/core/chat.js', 'server/core/skills.js', 'server/core/config.js', 'server/core/paths.js', 'server/lib/tools.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+const mainSrc = readServer();
+ok(mainSrc.includes('严禁文字 logo'), 'server PI_OUTPUT_RULES 含 SVG 图标规范');
 
 // ---- 8. main.js 技能源接线（内置优先，GitHub 可选） ----
-ok(mainSrc.includes("require('./github-skills.js')"), 'main.js 引入 github-skills');
-ok(mainSrc.includes('anthropics/skills'), 'main.js 默认仓库 anthropics/skills');
-ok(mainSrc.includes('refreshGithubSkills'), 'main.js 保留 GitHub 刷新逻辑');
-ok(mainSrc.includes('BUNDLED_SKILLS_DIR') && mainSrc.includes('loadBundledSkills'), 'main.js 载入安装包内置技能目录');
+ok(mainSrc.includes('github-skills.js'), 'server 引入 github-skills');
+ok(mainSrc.includes('anthropics/skills'), 'server 默认仓库 anthropics/skills');
+ok(mainSrc.includes('refreshGithubSkills'), 'server 保留 GitHub 刷新逻辑');
+ok(mainSrc.includes('BUNDLED_SKILLS_DIR') && mainSrc.includes('loadBundledSkills'), 'server 载入安装包内置技能目录');
 ok(mainSrc.includes('fetchFromGithub: false'), 'GitHub 同步默认关闭（不每次联网下载）');
 
 console.log('\n通过 ' + pass + ' 项，失败 ' + fail + ' 项');

@@ -2,7 +2,7 @@
 // 用法：node test/test-chat.js
 
 const { createMockServer } = require('./mock-llm.js');
-const { runChat } = require('../llm.js');
+const { runChat } = require('../server/lib/llm.js');
 
 const skills = [
   {

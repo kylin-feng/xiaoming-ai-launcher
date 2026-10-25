@@ -2,7 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const vault = require('../vault.js');
+const vault = require('../server/lib/vault.js');
 
 let pass = 0;
 let fail = 0;
@@ -54,7 +54,7 @@ function ok(cond, msg) {
   ok(vault.status().unlocked, '10 正确主密码重新解锁');
 
   // use_secret 占位符硬拦（直接测 tools.js）
-  const tools = require('../tools.js');
+  const tools = require('../server/lib/tools.js');
   const noPlaceholder = await tools.executeTool('use_secret', { entry_id: added.id, command: 'echo pw' }, { log: () => {} });
   ok(String(noPlaceholder).includes('{{secret}}'), '11 use_secret 无占位符被拦截');
   const injected = await tools.executeTool(

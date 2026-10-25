@@ -1,6 +1,6 @@
 // pi RPC 自检脚本（用真实中转配置）
 const fs = require('fs');
-const { PiRpcClient } = require('../pi-client.js');
+const { PiRpcClient } = require('../server/lib/pi-client.js');
 const relay = JSON.parse(fs.readFileSync(require('path').join(__dirname, '..', 'relay.default.json'), 'utf8'));
 const cli = new PiRpcClient({
   cfg: { baseURL: relay.baseURL, apiKey: relay.apiKey, model: relay.model },

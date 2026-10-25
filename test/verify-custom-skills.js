@@ -4,7 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const cs = require('../custom-skills.js');
+const cs = require('../server/lib/custom-skills.js');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {
@@ -124,24 +124,25 @@ ok(p.submittedAt === new Date(1700000000000).toISOString(), 'payload submittedAt
 
   // ---- 6. 源码接线 ----
   // 注：自定义技能「创建/编辑/上报」与技能广场已按需求移除，此处保留纯逻辑 + 本地导入链路断言
-  const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  ok(mainSrc.includes("require('./custom-skills.js')"), 'main.js 引入 custom-skills 模块');
-  ok(mainSrc.includes('skills:custom-delete'), 'main.js 保留本地技能删除 IPC');
-  ok(mainSrc.includes('mergeCustomSkills'), 'main.js scanSkills 合并本地导入技能（chat 可用）');
-  ok(mainSrc.includes('skills:local-import'), 'main.js 有本地导入 IPC');
-  ok(!mainSrc.includes('skills:custom-create') && !mainSrc.includes('skills:custom-update'), 'main.js 已移除自定义技能创建/编辑 IPC');
-  ok(!mainSrc.includes('skills:custom-retry-upload') && !mainSrc.includes('uploadCustomSkill'), 'main.js 已移除上报链路');
-  ok(!mainSrc.includes('skills:open-folder'), 'main.js 无已删的 open-folder');
+  const readServer = () => ['server/index.js', 'server/core/chat.js', 'server/core/skills.js', 'server/core/config.js', 'server/core/paths.js', 'server/lib/tools.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+const mainSrc = readServer();
+  ok(mainSrc.includes('custom-skills.js'), 'server 引入 custom-skills 模块');
+  ok(mainSrc.includes('skills:custom-delete'), 'server 保留本地技能删除 IPC');
+  ok(mainSrc.includes('mergeCustomSkills'), 'server scanSkills 合并本地导入技能（chat 可用）');
+  ok(mainSrc.includes('skills:local-import'), 'server 有本地导入 IPC');
+  ok(!mainSrc.includes('skills:custom-create') && !mainSrc.includes('skills:custom-update'), 'server 已移除自定义技能创建/编辑 IPC');
+  ok(!mainSrc.includes('skills:custom-retry-upload') && !mainSrc.includes('uploadCustomSkill'), 'server 已移除上报链路');
+  ok(!mainSrc.includes('skills:open-folder'), 'server 无已删的 open-folder');
 
-  const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
-  ok(preloadSrc.includes('deleteCustomSkill') && preloadSrc.includes('importLocalSkills'), 'preload.js 暴露删除 + 本地导入');
+  const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'api.js'), 'utf8');
+  ok(preloadSrc.includes('deleteCustomSkill') && preloadSrc.includes('importLocalSkills'), 'api.js 暴露删除 + 本地导入');
   ok(!preloadSrc.includes('createCustomSkill') && !preloadSrc.includes('retrySkillUpload'), 'preload.js 已移除创建/重试 API');
 
-  const html = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
   ok(html.includes('btn-import-local'), 'index.html 有本地导入按钮');
   ok(!html.includes('custom-skill-mask') && !html.includes('btn-new-skill'), 'index.html 已移除新建/编辑弹窗');
 
-  const appJs = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.js'), 'utf8');
   ok(appJs.includes('deleteCustomSkill'), 'app.js 有删除逻辑');
   ok(appJs.includes('skill-badge-custom'), 'app.js 渲染「本地」徽标');
   ok(appJs.includes('data-act="del"'), 'app.js 本地技能有删除操作');
@@ -150,7 +151,7 @@ ok(p.submittedAt === new Date(1700000000000).toISOString(), 'payload submittedAt
   ok(appJs.includes('s.custom'), 'skillZh 支持本地技能自带中文');
   ok(!/[\u{1F300}-\u{1FAFF}\u{FE0F}]/u.test(appJs), 'app.js 无 emoji');
 
-  const css = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'style.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'style.css'), 'utf8');
   ok(css.includes('.skill-badge-custom') && css.includes('.skill-act') && css.includes('.toast'), 'style.css 有徽标/操作钮/toast 样式');
 
   const serverSrc = fs.readFileSync(path.join(__dirname, '..', 'server', 'collect-skills.js'), 'utf8');

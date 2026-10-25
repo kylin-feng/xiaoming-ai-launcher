@@ -2,7 +2,7 @@
 // 覆盖：正常路径、api 限流降级 jsDelivr、raw 降级 jsDelivr CDN、star 降级缓存、内容解析、合并去重
 'use strict';
 
-const { fetchAllSkills, fetchRepoSkills, formatStars } = require('../github-skills.js');
+const { fetchAllSkills, fetchRepoSkills, formatStars } = require('../server/lib/github-skills.js');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {

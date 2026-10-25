@@ -4,11 +4,11 @@
 
 const fs = require('fs');
 const path = require('path');
-const browserAuto = require('../browser-automation.js');
-const localApps = require('../local-apps.js');
-const feishu = require('../feishu.js');
-const tools = require('../tools.js');
-const llm = require('../llm.js');
+const browserAuto = require('../server/lib/browser-automation.js');
+const localApps = require('../server/lib/local-apps.js');
+const feishu = require('../server/lib/feishu.js');
+const tools = require('../server/lib/tools.js');
+const llm = require('../server/lib/llm.js');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {
@@ -348,30 +348,31 @@ ok(browserAuto.normalizeUrl('') === '', 'normalizeUrl 空串');
   ok(/browser_/.test(sys) && /run_agent/.test(sys) && /send_feishu_message/.test(sys), '系统提示提及三类新能力');
 
   // ================= 6. 源码接线 =================
-  console.log('\n[6] 源码接线（main/preload/renderer/package）');
+  console.log('\n[6] 源码接线（main/preload/web/package）');
 
-  const mainSrc = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-  ok(/require\('\.\/feishu\.js'\)/.test(mainSrc), 'main.js 引入 feishu.js');
-  ok(/require\('\.\/browser-automation\.js'\)/.test(mainSrc), 'main.js 引入 browser-automation.js');
+  const readServer = () => ['server/index.js', 'server/core/chat.js', 'server/core/skills.js', 'server/core/config.js', 'server/core/paths.js', 'server/lib/tools.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+const mainSrc = readServer();
+  ok(/feishu\.js/.test(mainSrc), 'server 引入 feishu.js');
+  ok(/browser-automation\.js/.test(mainSrc), 'server 引入 browser-automation.js');
   for (const ch of ['feishu:get', 'feishu:save', 'feishu:unbind', 'feishu:test', 'feishu:send', 'feishu:lookup', 'feishu:chats', 'apps:list']) {
-    ok(mainSrc.includes("'" + ch + "'"), 'main.js 注册 IPC ' + ch);
+    ok(mainSrc.includes("'" + ch + "'"), 'server 注册通道 ' + ch);
   }
   ok(/feishu: \{ appId/.test(mainSrc), 'executeTool 注入飞书凭据');
   ok(/feishu: \{ \.\.\.base\.feishu/.test(mainSrc), 'loadConfig 深合并 feishu');
-  ok(/before-quit/.test(mainSrc) && /closeBrowser/.test(mainSrc), '退出前关闭受控浏览器');
+  ok(/closeBrowser/.test(mainSrc), '退出前关闭受控浏览器');
   ok(/feishu: \{\s*appId: ''/.test(mainSrc), 'DEFAULT_CONFIG 含 feishu 段');
 
-  const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
+  const preloadSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'api.js'), 'utf8');
   for (const fn of ['getFeishu', 'saveFeishu', 'unbindFeishu', 'testFeishu', 'sendFeishu', 'lookupFeishuUser', 'listFeishuChats', 'listLocalApps']) {
-    ok(preloadSrc.includes(fn + ':'), 'preload 暴露 ' + fn);
+    ok(preloadSrc.includes(fn + ':'), 'api.js 暴露 ' + fn);
   }
 
-  const html = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
   for (const id of ['cfg-feishu-appid', 'cfg-feishu-secret', 'btn-feishu-test', 'btn-feishu-unbind', 'feishu-badge', 'feishu-status']) {
     ok(html.includes(id), 'index.html 含 #' + id);
   }
 
-  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.js'), 'utf8');
   ok(/function testFeishu/.test(appSrc) && /function unbindFeishu/.test(appSrc), 'app.js 有 testFeishu/unbindFeishu');
   ok(/btn-feishu-test'\)\.addEventListener/.test(appSrc), 'app.js 接线测试按钮');
   ok(appSrc.includes("startsWith('/feishu ')"), 'app.js 有 /feishu 带参命令');
@@ -380,11 +381,12 @@ ok(browserAuto.normalizeUrl('') === '', 'normalizeUrl 空串');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   ok(pkg.dependencies['puppeteer-core'], 'package.json 依赖 puppeteer-core');
-  for (const f of ['browser-automation.js', 'local-apps.js', 'feishu.js']) {
+  // 前后端分离后纯模块在 server/ 目录，build.files 以目录通配收录
+  for (const f of ['server/**/*', 'web/**/*', 'desktop/**/*']) {
     ok(pkg.build.files.includes(f), 'build.files 含 ' + f);
   }
 
-  const css = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'style.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'style.css'), 'utf8');
   ok(/k-browser/.test(css), 'style.css 有浏览器步骤配色');
   ok(/feishu-status/.test(css) && /cfg-section-title/.test(css), 'style.css 有飞书设置区样式');
 

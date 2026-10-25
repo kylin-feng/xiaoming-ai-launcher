@@ -43,7 +43,7 @@ function resolvePiEntry() {
     }
   }
   // 3. 开发环境：项目内的 pi-runtime
-  const devPath = path.join(__dirname, 'pi-runtime');
+  const devPath = path.join(__dirname, '..', '..', 'pi-runtime');
   if (fs.existsSync(devPath)) {
     const node = process.execPath;
     const cli = path.join(devPath, 'node_modules', '@earendil-works', 'pi-coding-agent', 'dist', 'bundle', 'cli.js');
@@ -78,7 +78,7 @@ class PiRpcClient {
     }
     args.push('--mode', 'rpc', '--no-session', '--provider', 'codeming');
     // extension 路径：包内或开发环境
-    let extPath = opts.extensionPath || path.join(__dirname, 'pi-extension', 'codeming-provider.js');
+    let extPath = opts.extensionPath || path.join(__dirname, '..', '..', 'pi-extension', 'codeming-provider.js');
     if (!fs.existsSync(extPath)) {
       extPath = path.join(process.cwd(), 'pi-extension', 'codeming-provider.js');
     }

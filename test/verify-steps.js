@@ -4,7 +4,7 @@
 // 运行中态与完成态共享同一 stepId，供渲染层原地更新。
 // 用法：node test/verify-steps.js
 const http = require('http');
-const { runChat } = require('../llm.js');
+const { runChat } = require('../server/lib/llm.js');
 
 let n = 0;
 const server = http.createServer((req, res) => {

@@ -11,7 +11,7 @@ function ok(cond, msg) {
   else { fail++; console.log('  FAIL: ' + msg); }
 }
 
-// ---- 1. 单技能门控 + 多技能警告（复刻 renderer/app.js activateSkill 决策逻辑）----
+// ---- 1. 单技能门控 + 多技能警告（复刻 web/app.js activateSkill 决策逻辑）----
 // 生产逻辑：再点已激活的=取消；已有 >=1 个时激活第二个 → 进 pendingSkill 弹警告，确认后才并存
 function makeActivator() {
   const state = { activeSkills: [], pendingSkill: null, warnShown: 0 };
@@ -66,7 +66,7 @@ const inj2 = withSkillDirective('对比', [docx, pdf]);
 ok(inj2.includes('docx、pdf'), '多技能 → 名称顿号连接');
 
 // ---- 3. 源码接线：index.html 有气泡容器 + 警告弹窗，无 GitHub 仓库按钮 ----
-const html = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'web', 'index.html'), 'utf8');
 ok(html.includes('id="active-skills"'), 'index.html 有已激活技能气泡容器');
 ok(html.includes('id="skill-warn-mask"'), 'index.html 有多技能警告弹窗');
 ok(html.includes('仍要激活') && html.includes('token 消耗'), '警告文案含「仍要激活」与 token 消耗说明');
@@ -74,7 +74,7 @@ ok(html.includes('分散模型注意力') || html.includes('注意力'), '警告
 ok(!html.includes('btn-folder') && !html.includes('GitHub 技能仓库'), 'GitHub 技能仓库按钮已移除');
 
 // ---- 4. 源码接线：app.js 激活逻辑 ----
-const appJs = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'app.js'), 'utf8');
+const appJs = fs.readFileSync(path.join(__dirname, '..', 'web', 'app.js'), 'utf8');
 ok(appJs.includes('function activateSkill') && appJs.includes('function deactivateSkill'), 'app.js 有激活/取消函数');
 ok(appJs.includes('function confirmPendingSkill'), 'app.js 有「仍要激活」确认函数');
 ok(appJs.includes('function withSkillDirective'), 'app.js 有指令注入函数');
@@ -86,14 +86,15 @@ ok(!appJs.includes('openSkillsFolder') && !appJs.includes('btn-folder'), 'app.js
 ok(!appJs.includes('请用「'), '技能点击不再注入输入框文案（改激活气泡）');
 
 // ---- 5. 源码接线：preload / main 无 open-folder 残留 ----
-const preloadJs = fs.readFileSync(path.join(__dirname, '..', 'preload.js'), 'utf8');
-ok(!preloadJs.includes('openSkillsFolder') && !preloadJs.includes('skills:open-folder'), 'preload.js 无 openSkillsFolder');
-const mainJs = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8');
-ok(!mainJs.includes('skills:open-folder'), 'main.js 无 skills:open-folder handler');
-ok(mainJs.includes('shell:open-external'), 'main.js 保留通用 open-external（其他链接用）');
+const preloadJs = fs.readFileSync(path.join(__dirname, '..', 'web', 'api.js'), 'utf8');
+ok(!preloadJs.includes('openSkillsFolder') && !preloadJs.includes('skills:open-folder'), 'api.js 无 openSkillsFolder');
+const readServer = () => ['server/index.js', 'server/core/chat.js', 'server/core/skills.js', 'server/core/config.js', 'server/core/paths.js', 'server/lib/tools.js'].map((f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+const mainJs = readServer();
+ok(!mainJs.includes('skills:open-folder'), 'server 无 skills:open-folder handler');
+ok(preloadJs.includes('openExternal'), 'server 保留通用 open-external（其他链接用）');
 
 // ---- 6. 源码接线：style.css 气泡 + 警告样式 ----
-const css = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'style.css'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'style.css'), 'utf8');
 ok(css.includes('.active-skills') && css.includes('.skill-chip'), 'style.css 有激活气泡样式');
 ok(css.includes('.msg-skill-chip'), 'style.css 有消息内技能气泡样式');
 ok(css.includes('.skill-item.active'), 'style.css 有已激活技能列表高亮');

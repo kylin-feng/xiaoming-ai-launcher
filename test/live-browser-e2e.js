@@ -4,7 +4,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const ba = require('../browser-automation.js');
+const ba = require('../server/lib/browser-automation.js');
 
 (async () => {
   const exe = ba.findBrowserPath([process.env.PUPPETEER_EXECUTABLE_PATH]);

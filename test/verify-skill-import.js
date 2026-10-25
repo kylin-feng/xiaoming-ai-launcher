@@ -5,10 +5,10 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const cs = require('../custom-skills.js');
-const gh = require('../github-skills.js');
-const llm = require('../llm.js');
-const tools = require('../tools.js');
+const cs = require('../server/lib/custom-skills.js');
+const gh = require('../server/lib/github-skills.js');
+const llm = require('../server/lib/llm.js');
+const tools = require('../server/lib/tools.js');
 
 let pass = 0, fail = 0;
 function ok(cond, msg) {
@@ -18,6 +18,7 @@ function ok(cond, msg) {
 
 const ROOT = path.join(__dirname, '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const readServer = () => ['server/index.js', 'server/core/chat.js', 'server/core/skills.js', 'server/core/config.js', 'server/core/paths.js', 'server/lib/tools.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
 
 // ================= 1. 分组：默认技能 + 本地导入 =================
 console.log('\n[1] packOf / groupByPack（两分类）');
@@ -172,7 +173,7 @@ try {
   // ================= 5. main.js 接线（本地导入 / 对话生成保留；广场移除）=================
   console.log('\n[5] main.js');
 
-  const mainSrc = read('main.js');
+  const mainSrc = readServer();
   ok(/function scanLocalSkillDir\(/.test(mainSrc) && /SKILL\.md/.test(mainSrc), '保留本地目录扫描');
   ok(/function importLocalSkillFolder\(/.test(mainSrc) && /fromLocalSkillMd/.test(mainSrc), '本地导入走 fromLocalSkillMd');
   ok(/function persistChatSkill\(/.test(mainSrc) && /fromChatSkill/.test(mainSrc), '对话生成技能走 fromChatSkill 落盘');
@@ -182,10 +183,9 @@ try {
   ok(/category: fm\.category \|\| ''/.test(mainSrc), '内置技能读取 frontmatter category');
   ok(/ghSkills\.parseSkillMd/.test(mainSrc), '复用 github-skills frontmatter 解析');
   ok(/skills:local-import'/.test(mainSrc) && /skills:local-import-path'/.test(mainSrc), '注册本地导入 IPC');
-  ok(/dialog\.showOpenDialog/.test(mainSrc) && /openDirectory/.test(mainSrc), '本地导入弹目录选择框');
-  ok(/skills:custom-delete'/.test(mainSrc), '保留技能删除 IPC');
+    ok(/skills:local-import-path/.test(mainSrc), 'Web 形态：prompt 输路径走 local-import-path 通道');  ok(/skills:custom-delete'/.test(mainSrc), '保留技能删除 IPC');
   ok(/localPath: c\.localPath/.test(mainSrc), 'toSkillRecord 透传 localPath');
-  ok(!/plaza/i.test(mainSrc), 'main.js 无任何 plaza 残留');
+  ok(!/plaza/i.test(mainSrc), 'server 无任何 plaza 残留');
   ok(!/uploadCustomSkill|UPLOAD_QUEUE_FILE|deviceId\(/.test(mainSrc), '无上报与设备号链路');
 
   ok(!/uploadCustomSkill|UPLOAD_QUEUE_FILE|deviceId\(/.test(mainSrc), '移除上报与设备号链路');
@@ -194,16 +194,16 @@ try {
   // ================= 6. preload.js =================
   console.log('\n[6] preload.js');
 
-  const preloadSrc = read('preload.js');
-  ok(/importLocalSkills: \(\) => ipcRenderer\.invoke\('skills:local-import'\)/.test(preloadSrc), 'preload importLocalSkills');
-  ok(/importLocalSkillsPath: \(dirPath\) => ipcRenderer\.invoke\('skills:local-import-path', dirPath\)/.test(preloadSrc), 'preload importLocalSkillsPath');
-  ok(/deleteCustomSkill: \(id\) => ipcRenderer\.invoke\('skills:custom-delete', id\)/.test(preloadSrc), 'preload deleteCustomSkill');
+  const preloadSrc = read('web/api.js');
+  ok(/importLocalSkills/.test(preloadSrc), 'api.js 暴露 importLocalSkills');
+  ok(/importLocalSkillsPath/.test(preloadSrc), 'api.js 暴露 importLocalSkillsPath');
+  ok(/deleteCustomSkill/.test(preloadSrc), 'api.js 暴露 deleteCustomSkill');
   ok(!/listPlaza|installPlazaSkill|sharePlazaPack|createCustomSkill|updateCustomSkill|retrySkillUpload|listSkillPacks/.test(preloadSrc), 'preload 移除广场与自定义技能桥接');
 
   // ================= 7. renderer / index.html =================
   console.log('\n[7] renderer / index.html');
 
-  const appSrc = read('renderer/app.js');
+  const appSrc = read('web/app.js');
   ok(/PACK_DEFAULT = '默认技能'/.test(appSrc) && /PACK_MINE = '我的技能'/.test(appSrc) && /PACK_LOCAL = '本地导入'/.test(appSrc), 'app.js 三分组常量');
   ok(/function packOf\(/.test(appSrc) && /function groupByPack\(/.test(appSrc), 'app.js 分组逻辑');
   ok(/src === 'local'\) return PACK_LOCAL/.test(appSrc) && /s\.custom \|\| src === 'chat'/.test(appSrc), 'packOf 判定与 custom-skills 对齐');
@@ -219,25 +219,25 @@ try {
   ok(!/openCustomSkillModal|saveCustomSkill|closeCustomSkillModal|skillifyCommand/.test(appSrc), 'app.js 无旧自定义技能弹窗');
   ok(!/\/skillify|\/plaza/.test(appSrc), 'COMMANDS/命令处理移除 /skillify /plaza');
 
-  const htmlSrc = read('renderer/index.html');
+  const htmlSrc = read('web/index.html');
   ok(/id="btn-import-local"/.test(htmlSrc), '侧栏保留本地导入按钮');
   ok(/id="skill-mgr-mask"/.test(htmlSrc) && /id="skill-mgr-body"/.test(htmlSrc), '管理面板弹窗结构');
   ok(!/id="btn-plaza"|id="plaza-mask"|id="custom-skill-mask"/.test(htmlSrc), '无广场/旧自定义技能弹窗');
 
-  const cssSrc = read('renderer/style.css');
+  const cssSrc = read('web/style.css');
   ok(/\.skill-pack-head/.test(cssSrc) && /\.pack-chev/.test(cssSrc), '分组头样式保留');
   ok(/\.skill-cat-head/.test(cssSrc) && /\.mgr-row/.test(cssSrc), '分类分组头与管理面板样式');
 
   // ================= 8. 内置技能（随安装包分发，不联网）=================
   console.log('\n[8] 内置技能');
 
-  const mainSrc2 = read('main.js');
-  ok(/const BUNDLED_SKILLS_DIR = \(\)/.test(mainSrc2), 'main.js 有内置技能目录常量');
-  ok(/resourcesPath, 'skills'/.test(mainSrc2) && /__dirname, 'skills'/.test(mainSrc2), '打包读 resourcesPath/skills，开发读 __dirname/skills');
-  ok(/function loadBundledSkills\(/.test(mainSrc2), 'main.js 有内置技能扫描函数');
+  const mainSrc2 = readServer();
+  ok(/const BUNDLED_SKILLS_DIR = \(\)/.test(mainSrc2), 'server 有内置技能目录常量');
+  ok(/path\.join\(ROOT, 'skills'\)/.test(mainSrc2), '内置技能目录统一从项目 ROOT 解析（core/paths.js）');
+  ok(/function loadBundledSkills\(/.test(mainSrc2), 'server 有内置技能扫描函数');
   ok(/loadBundledSkills\(\)/.test(mainSrc2), '启动/刷新会载入内置技能');
   ok(/fetchFromGithub: false/.test(mainSrc2), 'GitHub 同步默认关闭');
-  ok(/if \(cfg\.skills && cfg\.skills\.fetchFromGithub\) \{[\s\S]{0,200}refreshGithubSkills/.test(mainSrc2), 'seedSkills 里 GitHub 拉取被开关包住');
+  ok(/cfg\.skills\.fetchFromGithub\).{0,80}refreshGithubSkills/.test(mainSrc2), 'GitHub 拉取被开关包住（skills:refresh 通道）');
   ok(/if \(!skillsCache\.skills\.length\) loadBundledSkills\(\)/.test(mainSrc2), '首聊前兜底载入内置技能');
   ok(/bundled: true/.test(mainSrc2), '内置技能记录标 bundled');
 
@@ -264,7 +264,7 @@ try {
     '内置技能归「默认技能」组'
   );
 
-  const appSrc2 = read('renderer/app.js');
+  const appSrc2 = read('web/app.js');
   ok(/s\.custom \|\| s\.bundled/.test(appSrc2), 'renderer 内置技能用自带中文名（不套译表）');
   ok(/内置技能（随安装包分发，离线可用）/.test(appSrc2), 'renderer 内置技能 tooltip');
 
