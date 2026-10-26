@@ -381,10 +381,8 @@ const mainSrc = readServer();
 
   const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
   ok(pkg.dependencies['puppeteer-core'], 'package.json 依赖 puppeteer-core');
-  // 前后端分离后纯模块在 server/ 目录，build.files 以目录通配收录
-  for (const f of ['server/**/*', 'web/**/*', 'desktop/**/*']) {
-    ok(pkg.build.files.includes(f), 'build.files 含 ' + f);
-  }
+  // 纯 Web 架构：不再有 electron build 配置，只检查 npm scripts 完整
+  ok(pkg.scripts['serve'] && pkg.scripts['serve-go'], 'scripts 含 serve + serve-go');
 
   const css = fs.readFileSync(path.join(__dirname, '..', 'web', 'style.css'), 'utf8');
   ok(/k-browser/.test(css), 'style.css 有浏览器步骤配色');
