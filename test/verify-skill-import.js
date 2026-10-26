@@ -242,10 +242,8 @@ try {
   ok(/bundled: true/.test(mainSrc2), '内置技能记录标 bundled');
 
   const pkg = JSON.parse(read('package.json'));
-  ok(
-    pkg.build.extraResources.some((x) => x.from === 'skills' && x.to === 'skills'),
-    'package.json 把 skills/ 打进安装包（extraResources）'
-  );
+  // 纯 Web 架构：skills/ 目录随源码分发，无 extraResources 配置
+  ok(fs.existsSync(path.join(ROOT, 'skills')), 'skills/ 目录存在（纯 Web 随源码分发）');
 
   // 真实扫描项目内置技能目录：每个都能解析出 name/description/body
   const bundledDir = path.join(ROOT, 'skills');
