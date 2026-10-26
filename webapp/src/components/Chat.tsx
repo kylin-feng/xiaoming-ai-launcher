@@ -13,6 +13,8 @@ import {
 interface Props {
   conv: Conversation;
   streaming: boolean;
+  streamText: string;
+  streamSteps: any[];
   activeSkills: string[];
   onRemoveSkill: (n: string) => void;
   onSend: (t: string) => void;
@@ -158,11 +160,30 @@ export default function Chat(p: Props) {
       {/* 消息流 */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto max-w-3xl space-y-6">
-          {p.conv.messages.length === 0 && <EmptyState onPick={(t) => setInput(t)} />}
+          {p.conv.messages.length === 0 && !p.streaming && <EmptyState onPick={(t) => setInput(t)} />}
           {p.conv.messages.map((m, i) => (
-            <MessageItem key={i} m={m} isLast={i === p.conv.messages.length - 1} streaming={p.streaming}
+            <MessageItem key={i} m={m} isLast={i === p.conv.messages.length - 1} streaming={false}
               copied={copied} setCopied={setCopied} />
           ))}
+          {/* 流式回复（实时渲染） */}
+          {p.streaming && (
+            <div className="flex gap-3">
+              <div className="shadow-sm mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70">
+                <Zap className="h-3 w-3 text-primary-foreground" />
+              </div>
+              <div className="min-w-0 max-w-[82%] space-y-2">
+                {p.streamSteps.length > 0 && <ProcessBlock steps={p.streamSteps} done={false} />}
+                {p.streamText ? (
+                  <div className="prose-chat text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdown(p.streamText) }} />
+                ) : (
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                    <span>工作中...</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
           <div ref={bottomRef} />
         </div>
       </div>
