@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from '@/components/ui/tooltip';
 import { renderMarkdown, api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type { AppConfig, Conversation, StepInfo } from '@/types';
@@ -251,25 +252,47 @@ export default function Chat(p: Props) {
                 onCompositionEnd={() => (composingRef.current = false)}
                 style={{ maxHeight: '160px' }}
               />
-              {/* 工具栏 */}
+              {/* 工具栏（智谱风格 Tooltip） */}
               <div className="flex items-center gap-0.5 px-3 pb-2.5 pt-1">
-                <button className="tool-btn" onClick={() => setInput((v) => v + '@')} title="技能"><Sparkles className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={() => setInput('/')} title="命令"><Terminal className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={p.onOpenSettings} title="AI 启动器"><Bot className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={() => setInput('搜一下我的文件库里关于 ')} title="搜库"><Search className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={() => setInput('画一张')} title="生图"><Image className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={() => setInput('用我的声音说：')} title="配音"><Mic className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={() => setInput('每天早上9点')} title="定时"><Clock className="h-3.5 w-3.5" /></button>
-                <button className="tool-btn" onClick={() => setInput('转换 ')} title="文档"><FileText className="h-3.5 w-3.5" /></button>
+                <TooltipProvider delayDuration={200}>
+                  <TipBtn label="选择技能" desc="输入 @ 搜索激活">
+                    <button className="tool-btn" onClick={() => setInput((v) => v + '@')}><Sparkles className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="命令菜单" desc="/clear /export /rename /memory">
+                    <button className="tool-btn" onClick={() => setInput('/')}><Terminal className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="AI 启动器" desc="pi / dsh / Hermes / OpenClaw">
+                    <button className="tool-btn" onClick={p.onOpenSettings}><Bot className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="搜索文件库" desc="3万+ 文件全文检索">
+                    <button className="tool-btn" onClick={() => setInput('搜一下我的文件库里关于 ')}><Search className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="AI 生图" desc="ComfyUI 文生图">
+                    <button className="tool-btn" onClick={() => setInput('画一张')}><Image className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="声音克隆" desc="用你的声音说话">
+                    <button className="tool-btn" onClick={() => setInput('用我的声音说：')}><Mic className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="定时任务" desc="每天/每周自动执行">
+                    <button className="tool-btn" onClick={() => setInput('每天早上9点')}><Clock className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                  <TipBtn label="文档转换" desc="PDF / Word / Excel / PPT">
+                    <button className="tool-btn" onClick={() => setInput('转换 ')}><FileText className="h-3.5 w-3.5" /></button>
+                  </TipBtn>
+                </TooltipProvider>
                 <div className="ml-auto flex items-center gap-2">
                   {p.streaming ? (
                     <Button size="sm" variant="destructive" className="h-8 gap-1.5 rounded-xl px-4" onClick={p.onStop}>
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />停止
                     </Button>
                   ) : (
-                    <Button size="sm" className="h-8 gap-1.5 rounded-xl px-4" onClick={send} disabled={!input.trim()}>
-                      <ArrowUp className="h-3.5 w-3.5" />发送
-                    </Button>
+                    <TooltipProvider delayDuration={200}>
+                      <TipBtn label={input.trim() ? '发送 (Enter)' : '输入内容后发送'} side="top">
+                        <Button size="sm" className="h-8 gap-1.5 rounded-xl px-4" onClick={send} disabled={!input.trim()}>
+                          <ArrowUp className="h-3.5 w-3.5" />发送
+                        </Button>
+                      </TipBtn>
+                    </TooltipProvider>
                   )}
                 </div>
               </div>
@@ -416,5 +439,20 @@ function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* ---------- Tooltip 按钮（智谱风格浮动提示） ---------- */
+function TipBtn({ label, desc, children, side = 'top' }: {
+  label: string; desc?: string; children: React.ReactNode; side?: 'top' | 'bottom' | 'left' | 'right';
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side={side} className="gap-0.5">
+        <div className="font-semibold">{label}</div>
+        {desc && <div className="text-[10px] text-muted-foreground">{desc}</div>}
+      </TooltipContent>
+    </Tooltip>
   );
 }
