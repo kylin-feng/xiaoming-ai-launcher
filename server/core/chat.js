@@ -3,7 +3,8 @@
 'use strict';
 
 const { loadConfig, effectiveConfig, relayActivated } = require('./config.js');
-const { loadBundledSkills, scanSkills, persistChatSkill } = require('./skills.js');
+const skillsApi = require('./skills.js');
+const { loadBundledSkills, scanSkills, persistChatSkill } = skillsApi;
 const { loadMemory, appendMemory } = require('./memory.js');
 const { log } = require('./paths.js');
 const { runChat } = require('../lib/llm.js');
@@ -126,8 +127,8 @@ async function handleChatStream(req, res, { pi = false } = {}) {
       return;
     }
     const cfg = loadConfig();
-    if (!skillsCache.skills.length) loadBundledSkills();
-    const skills = scanSkills();
+    if (!skillsApi.skillsCache().skills.length) skillsApi.loadBundledSkills();
+    const skills = skillsApi.scanSkills();
     const eff = { ...effectiveConfig(cfg), signal: abortCtrl.signal };
     const relay = cfg.relay || {};
     const send = (type, payload) => {

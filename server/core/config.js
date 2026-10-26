@@ -3,7 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { ROOT } = require('./paths.js');
+const { ROOT, CONFIG_FILE } = require('./paths.js');
 
 const DEFAULT_CONFIG = {
   provider: 'deepseek',
