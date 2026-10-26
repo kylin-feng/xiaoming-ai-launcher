@@ -38,6 +38,12 @@ export default function Chat(p: Props) {
   const [slashIdx] = useState(0);
   const [memoryView, setMemoryView] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showQuickSkills, setShowQuickSkills] = useState(true);
+
+  const quickSkills = useMemo(() => {
+    const all: { id: string; name: string; description: string }[] = (window as any).__xmSkills || [];
+    return all.slice(0, 8);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -164,15 +170,43 @@ export default function Chat(p: Props) {
       {/* 输入区 */}
       <div className="border-t px-4 pb-5 pt-4">
         <div className="mx-auto max-w-3xl">
+          {/* 已激活技能卡片（更醒目） */}
           {p.activeSkills.length > 0 && (
-            <div className="mb-2 flex flex-wrap gap-1.5">
+            <div className="mb-3 flex flex-wrap items-center gap-2 rounded-xl border border-primary/30 bg-primary/5 px-3.5 py-2.5">
+              <span className="flex items-center gap-1 text-[11px] font-medium text-primary">
+                <Sparkles className="h-3.5 w-3.5" />已激活
+              </span>
               {p.activeSkills.map((n) => (
-                <Badge key={n} className="gap-1 text-[11px]">
-                  <Sparkles className="h-3 w-3" />
+                <span key={n} className="flex items-center gap-1.5 rounded-lg bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground shadow-sm">
                   {n}
-                  <button onClick={() => p.onRemoveSkill(n)}><Trash2 className="h-2.5 w-2.5" /></button>
-                </Badge>
+                  <button onClick={() => p.onRemoveSkill(n)} className="ml-0.5 opacity-70 hover:opacity-100">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </span>
               ))}
+              <span className="ml-auto text-[10px] text-muted-foreground">发送时自动注入技能指引</span>
+            </div>
+          )}
+          {/* 快速激活技能栏 */}
+          {p.activeSkills.length === 0 && showQuickSkills && (
+            <div className="shadow-card mb-3 rounded-xl border bg-card p-2">
+              <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-medium text-muted-foreground">
+                <Sparkles className="h-3 w-3 text-primary" />快速激活技能
+                <button className="ml-auto" onClick={() => setShowQuickSkills(false)}>
+                  <Trash2 className="h-3 w-3 text-muted-foreground/50" />
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {quickSkills.map((s) => (
+                  <button key={s.id}
+                    onClick={() => activateSkill(s.name)}
+                    title={s.description}
+                    className="flex items-center gap-1 rounded-lg border bg-muted/50 px-2.5 py-1 text-[11px] font-medium transition-all hover:border-primary/40 hover:bg-accent">
+                    <Sparkles className="h-2.5 w-2.5 text-primary/70" />
+                    {s.name}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           <div className="relative">
