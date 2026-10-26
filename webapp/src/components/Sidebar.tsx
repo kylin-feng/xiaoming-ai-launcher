@@ -49,7 +49,7 @@ export default function Sidebar(p: Props) {
     return [...s].sort((a, b) => a.localeCompare(b, 'zh'));
   }, [p.folders, p.convs]);
 
-  const filteredSkills = useMemo(() => {
+  const filtered技能 = useMemo(() => {
     const q = skillQuery.trim().toLowerCase();
     if (!q) return p.skills;
     return p.skills.filter((s) => (s.name + (s.zhName || '') + s.description).toLowerCase().includes(q));
@@ -57,13 +57,13 @@ export default function Sidebar(p: Props) {
 
   const skillsByCat = useMemo(() => {
     const g: Record<string, Skill[]> = {};
-    for (const s of filteredSkills) {
-      const c = s.category || 'General';
+    for (const s of filtered技能) {
+      const c = s.category || '通用';
       if (!g[c]) g[c] = [];
       g[c].push(s);
     }
     return g;
-  }, [filteredSkills]);
+  }, [filtered技能]);
 
   function toggleCollapse(f: string) {
     setCollapsed((m) => {
@@ -81,8 +81,8 @@ export default function Sidebar(p: Props) {
           <Zap className="h-4 w-4 text-primary-foreground" />
         </div>
         <div className="leading-tight">
-          <div className="text-[13px] font-semibold tracking-tight">Xiaoming</div>
-          <div className="text-[10px] text-muted-foreground">AI Launcher</div>
+          <div className="text-[13px] font-semibold tracking-tight">小鸣</div>
+          <div className="text-[10px] text-muted-foreground">AI 启动器</div>
         </div>
         <Button variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={p.onOpenSettings} title="Settings">
           <Settings className="h-3.5 w-3.5" />
@@ -96,26 +96,26 @@ export default function Sidebar(p: Props) {
             tab === 'chats' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground')}
           onClick={() => setTab('chats')}
         >
-          <MessageSquare className="h-3 w-3" />Chats
+          <MessageSquare className="h-3 w-3" />对话
         </button>
         <button
           className={cn('flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-all',
             tab === 'skills' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground')}
           onClick={() => setTab('skills')}
         >
-          <Sparkles className="h-3 w-3" />Skills
+          <Sparkles className="h-3 w-3" />技能
         </button>
       </div>
 
       {tab === 'chats' ? (
-        <ChatsTab groups={groups} folderNames={folderNames} collapsed={collapsed} toggleCollapse={toggleCollapse} p={p} />
+        <对话Tab groups={groups} folderNames={folderNames} collapsed={collapsed} toggleCollapse={toggleCollapse} p={p} />
       ) : (
-        <SkillsTab
-          skills={filteredSkills}
+        <技能Tab
+          skills={filtered技能}
           skillsByCat={skillsByCat}
           skillQuery={skillQuery}
           setSkillQuery={setSkillQuery}
-          activeSkills={p.activeSkills}
+          active技能={p.activeSkills}
           onActivate={p.onActivateSkill}
         />
       )}
@@ -123,7 +123,7 @@ export default function Sidebar(p: Props) {
   );
 }
 
-function ChatsTab({ groups, folderNames, collapsed, toggleCollapse, p }: {
+function 对话Tab({ groups, folderNames, collapsed, toggleCollapse, p }: {
   groups: Map<string, Conversation[]>;
   folderNames: string[];
   collapsed: Record<string, boolean>;
@@ -135,11 +135,11 @@ function ChatsTab({ groups, folderNames, collapsed, toggleCollapse, p }: {
     <>
       <div className="px-3 pb-2">
         <Button onClick={p.onNew} className="h-9 w-full justify-start gap-2 rounded-xl text-[13px]" variant="outline">
-          <Plus className="h-4 w-4" />New Chat
+          <Plus className="h-4 w-4" />新对话
         </Button>
       </div>
       <ScrollArea className="flex-1 px-2 pb-4">
-        {recent.length > 0 && <ConvGroup label="Recent" conversations={recent} p={p} />}
+        {recent.length > 0 && <ConvGroup label="最近" conversations={recent} p={p} />}
         {folderNames.map((f) => (
           <div key={f} className="mt-1">
             <button
@@ -161,7 +161,7 @@ function ChatsTab({ groups, folderNames, collapsed, toggleCollapse, p }: {
           className="mt-2 flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] text-muted-foreground/60 hover:bg-accent/40 hover:text-muted-foreground"
           onClick={p.onNewFolder}
         >
-          <FolderPlus className="h-3 w-3" />New Folder
+          <FolderPlus className="h-3 w-3" />新建文件夹
         </button>
       </ScrollArea>
     </>
@@ -187,18 +187,18 @@ function ConvItem({ c, p }: { c: Conversation; p: Props }) {
       onClick={() => p.onSelect(c.id)}
     >
       <MessageSquare className={cn('h-3 w-3 shrink-0', c.id === p.curId ? 'text-primary' : 'text-muted-foreground/50')} />
-      <span className="min-w-0 flex-1 truncate font-medium">{c.title || 'Untitled'}</span>
+      <span className="min-w-0 flex-1 truncate font-medium">{c.title || '未命名'}</span>
       <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground/50 group-hover:hidden">{relTime(c.updatedAt)}</span>
       <div className="hidden shrink-0 gap-0.5 group-hover:flex">
-        <button className="p-0.5 text-muted-foreground/50 hover:text-foreground" title="Move"
+        <button className="p-0.5 text-muted-foreground/50 hover:text-foreground" title="移动"
           onClick={(e) => {
             e.stopPropagation();
-            const f = prompt('Move to folder (empty = none)', c.folder || '');
+            const f = prompt('移动到文件夹（留空=未分类）', c.folder || '');
             if (f !== null) p.onMove(c.id, f.trim());
           }}>
           <FolderPlus className="h-3 w-3" />
         </button>
-        <button className="p-0.5 text-muted-foreground/50 hover:text-destructive" title="Delete"
+        <button className="p-0.5 text-muted-foreground/50 hover:text-destructive" title="删除"
           onClick={(e) => { e.stopPropagation(); p.onDelete(c.id); }}>
           <Trash2 className="h-3 w-3" />
         </button>
@@ -207,12 +207,12 @@ function ConvItem({ c, p }: { c: Conversation; p: Props }) {
   );
 }
 
-function SkillsTab({ skills, skillsByCat, skillQuery, setSkillQuery, activeSkills, onActivate }: {
+function 技能Tab({ skills, skillsByCat, skillQuery, setSkillQuery, active技能, onActivate }: {
   skills: Skill[];
   skillsByCat: Record<string, Skill[]>;
   skillQuery: string;
   setSkillQuery: (v: string) => void;
-  activeSkills: string[];
+  active技能: string[];
   onActivate: (name: string) => void;
 }) {
   const [catCollapsed, setCatCollapsed] = useState<Record<string, boolean>>({});
@@ -222,7 +222,7 @@ function SkillsTab({ skills, skillsByCat, skillQuery, setSkillQuery, activeSkill
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground/50" />
           <Input value={skillQuery} onChange={(e) => setSkillQuery(e.target.value)}
-            placeholder="Search skills" className="h-8 rounded-lg pl-7 text-xs" />
+            placeholder="搜索技能" className="h-8 rounded-lg pl-7 text-xs" />
         </div>
       </div>
       <ScrollArea className="flex-1 px-2 pb-4">
@@ -239,7 +239,7 @@ function SkillsTab({ skills, skillsByCat, skillQuery, setSkillQuery, activeSkill
             {!catCollapsed[cat] && (
               <div className="ml-1">
                 {list.map((s) => {
-                  const active = activeSkills.includes(s.name);
+                  const active = active技能.includes(s.name);
                   return (
                     <button key={s.id} onClick={() => onActivate(s.name)} title={s.whenToUse || s.description}
                       className={cn(
@@ -258,7 +258,7 @@ function SkillsTab({ skills, skillsByCat, skillQuery, setSkillQuery, activeSkill
             )}
           </div>
         ))}
-        {!skills.length && <div className="py-6 text-center text-xs text-muted-foreground">No skills found</div>}
+        {!skills.length && <div className="py-6 text-center text-xs text-muted-foreground">未找到技能</div>}
       </ScrollArea>
     </>
   );

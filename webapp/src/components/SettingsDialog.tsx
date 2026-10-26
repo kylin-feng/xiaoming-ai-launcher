@@ -34,7 +34,7 @@ export default function SettingsDialog(p: Props) {
     p.onOpenChange(false);
   }
   async function test() {
-    setTestMsg('Testing...');
+    setTestMsg('测试中...');
     const r = await api.testConnection();
     setTestMsg(r.message);
   }
@@ -58,61 +58,61 @@ export default function SettingsDialog(p: Props) {
       <DialogContent className="max-h-[85vh] max-w-xl overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <SettingsIcon className="h-4 w-4" />Settings
+            <SettingsIcon className="h-4 w-4" />设置
           </DialogTitle>
         </DialogHeader>
 
-        {/* Model */}
+        {/* 模型 */}
         <section className="space-y-3">
-          <SectionTitle icon={<Cpu className="h-3.5 w-3.5" />} title="Model" desc="Self-hosted API key" />
+          <SectionTitle icon={<Cpu className="h-3.5 w-3.5" />} title="模型" desc="自备 API Key" />
           <div className="grid grid-cols-2 gap-2.5">
             <Field label="Base URL">
               <Input value={draft.baseURL || ''} onChange={(e) => setDraft({ ...draft, baseURL: e.target.value })} placeholder="https://api.minimax.chat/v1" className="h-8 text-xs" />
             </Field>
-            <Field label="Model">
+            <Field label="模型">
               <Input value={draft.model || ''} onChange={(e) => setDraft({ ...draft, model: e.target.value })} placeholder="MiniMax-M3.1-Flash" className="h-8 text-xs" />
             </Field>
           </div>
           <Field label="API Key">
             <Input type="password" value={draft.apiKey || ''} onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })} placeholder="sk-..." className="h-8 text-xs" />
           </Field>
-          <Field label="System Prompt (optional)">
+          <Field label="自定义指令（可选）">
             <Textarea rows={2} value={draft.customInstructions || ''} onChange={(e) => setDraft({ ...draft, customInstructions: e.target.value })} className="text-xs" />
           </Field>
           <div className="flex items-center gap-2.5">
-            <Button size="sm" variant="outline" onClick={test} className="h-7 text-xs">Test Connection</Button>
-            {testMsg && <span className="text-xs text-muted-foreground">{testMsg}</span>}
+            <Button size="sm" variant="outline" onClick={test} className="h-7 text-xs">测试连接</Button>
+            {testMsg && <span className={cn('text-xs', testMsg.includes('成功') ? 'text-emerald-600' : 'text-muted-foreground')}>{testMsg}</span>}
           </div>
           <div className="flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs">
             <input type="checkbox" checked={!!draft.relay?.enabled}
               onChange={(e) => setDraft({ ...draft, relay: { ...draft.relay, enabled: e.target.checked } })}
               className="h-3.5 w-3.5 accent-primary" />
-            <span className="text-muted-foreground">Use relay (overrides self-hosted key)</span>
+            <span className="text-muted-foreground">使用官方中转（优先于自备 Key）</span>
             {draft.relay?.enabled && !draft.relay?.activated && draft.relay?.inviteCodes?.length ? (
               <Button size="sm" variant="outline" className="ml-auto h-6 text-[11px]"
                 onClick={async () => {
-                  const code = prompt('Enter invite code');
+                  const code = prompt('输入邀请码');
                   if (!code) return;
                   const r = await api.activateRelay(code);
                   alert(r.message);
-                }}>Activate</Button>
+                }}>激活</Button>
             ) : null}
           </div>
         </section>
 
-        {/* Vault */}
+        {/* 密码库 */}
         <section className="space-y-3 border-t pt-5">
-          <SectionTitle icon={<Key className="h-3.5 w-3.5" />} title="Password Vault"
-            badge={vault.unlocked ? 'Unlocked' : vault.exists ? 'Locked' : 'Not Created'} />
+          <SectionTitle icon={<Key className="h-3.5 w-3.5" />} title="密码库"
+            badge={vault.unlocked ? '已解锁' : vault.exists ? '已锁定' : '未创建'} />
           <div className="flex gap-2">
             <Input type="password" value={master} onChange={(e) => setMaster(e.target.value)}
-              placeholder={vault.exists ? 'Master password' : 'Set master password (6+ chars)'} className="h-8 text-xs" />
+              placeholder={vault.exists ? '主密码' : '设置主密码（至少 6 位）'} className="h-8 text-xs" />
             {!vault.unlocked ? (
-              <Button size="sm" onClick={vaultToggle} className="h-8 shrink-0 text-xs">{vault.exists ? 'Unlock' : 'Create'}</Button>
+              <Button size="sm" onClick={vaultToggle} className="h-8 shrink-0 text-xs">{vault.exists ? '解锁' : '创建'}</Button>
             ) : (
               <Button size="sm" variant="outline" className="h-8 shrink-0 gap-1.5 text-xs"
                 onClick={async () => { await api.vaultLock(); api.vaultStatus().then(setVault); }}>
-                <Lock className="h-3 w-3" />Lock
+                <Lock className="h-3 w-3" />锁定
               </Button>
             )}
           </div>
@@ -124,10 +124,10 @@ export default function SettingsDialog(p: Props) {
                     <LockOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                     <span className="font-medium">{e.site}</span>
                     <span className="text-muted-foreground">{e.username}</span>
-                    <button className="ml-auto text-muted-foreground/60 hover:text-foreground" title="Copy password"
+                    <button className="ml-auto text-muted-foreground/60 hover:text-foreground" title="复制密码"
                       onClick={async () => {
                         const r = await api.vaultGet(e.id);
-                        if (r.password) { await navigator.clipboard.writeText(r.password); setTestMsg('Copied'); setTimeout(() => setTestMsg(''), 1500); }
+                        if (r.password) { await navigator.clipboard.writeText(r.password); setTestMsg('已复制'); setTimeout(() => setTestMsg(''), 1500); }
                       }}>
                       <Copy className="h-3.5 w-3.5" />
                     </button>
@@ -139,37 +139,36 @@ export default function SettingsDialog(p: Props) {
                 ))}
               </div>
               <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2">
-                <Input value={newEntry.site} onChange={(e) => setNewEntry({ ...newEntry, site: e.target.value })} placeholder="Site" className="h-8 text-xs" />
-                <Input value={newEntry.username} onChange={(e) => setNewEntry({ ...newEntry, username: e.target.value })} placeholder="Username" className="h-8 text-xs" />
-                <Input type="password" value={newEntry.password} onChange={(e) => setNewEntry({ ...newEntry, password: e.target.value })} placeholder="Password" className="h-8 text-xs" />
+                <Input value={newEntry.site} onChange={(e) => setNewEntry({ ...newEntry, site: e.target.value })} placeholder="站点" className="h-8 text-xs" />
+                <Input value={newEntry.username} onChange={(e) => setNewEntry({ ...newEntry, username: e.target.value })} placeholder="用户名" className="h-8 text-xs" />
+                <Input type="password" value={newEntry.password} onChange={(e) => setNewEntry({ ...newEntry, password: e.target.value })} placeholder="密码" className="h-8 text-xs" />
                 <Button size="sm" onClick={vaultAdd} className="h-8 px-3"><Plus className="h-3.5 w-3.5" /></Button>
               </div>
             </>
           )}
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            AES-256 encrypted locally. AI uses placeholder injection only - passwords never appear in model context. Auto-locks after 10 minutes.
+            AES-256 本地加密。AI 只能通过占位符注入使用，密码明文永不上行。10 分钟自动锁定。
           </p>
         </section>
 
-        {/* AI Launcher */}
+        {/* AI 启动器 */}
         <AgentsSection />
 
         <div className="flex justify-end border-t pt-5">
-          <Button onClick={save} className="px-6">Save</Button>
+          <Button onClick={save} className="px-6">保存</Button>
         </div>
       </DialogContent>
     </Dialog>
   );
 }
 
-/* ---------- Sub Components ---------- */
 function SectionTitle({ icon, title, desc, badge }: { icon: React.ReactNode; title: string; desc?: string; badge?: string }) {
   return (
     <div className="flex items-center gap-2">
       <div className="flex h-6 w-6 items-center justify-center rounded-lg bg-accent text-primary">{icon}</div>
       <h3 className="text-sm font-semibold">{title}</h3>
       {desc && <span className="text-[11px] text-muted-foreground">{desc}</span>}
-      {badge && <Badge variant={badge === 'Unlocked' ? 'success' : 'secondary'} className="ml-auto text-[9px]">{badge}</Badge>}
+      {badge && <Badge variant={badge === '已解锁' ? 'success' : 'secondary'} className="ml-auto text-[9px]">{badge}</Badge>}
     </div>
   );
 }
@@ -183,7 +182,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-/* ---------- Agent Icons (Lucide, no emoji) ---------- */
 const agentIcons: Record<string, React.ReactNode> = {
   pi: <Zap className="h-4 w-4" />,
   dsh: <Brain className="h-4 w-4" />,
@@ -200,7 +198,7 @@ function AgentsSection() {
   }, []);
 
   async function install(id: string) {
-    setInstallLog((m) => ({ ...m, [id]: 'Installing...' }));
+    setInstallLog((m) => ({ ...m, [id]: '安装中...' }));
     await api.installAgent(id);
     const t = setInterval(() => {
       api.listAgents().then((l: AgentInfo[]) => {
@@ -217,7 +215,7 @@ function AgentsSection() {
 
   return (
     <section className="space-y-3 border-t pt-5">
-      <SectionTitle icon={<Bot className="h-3.5 w-3.5" />} title="AI Launcher" desc="One-click agent runtimes" />
+      <SectionTitle icon={<Bot className="h-3.5 w-3.5" />} title="AI 启动器" desc="一键安装 AI 运行时" />
       <div className="space-y-2">
         {agents.map((a) => (
           <div key={a.id} className="shadow-card flex items-center gap-3 rounded-xl border p-3">
@@ -233,7 +231,7 @@ function AgentsSection() {
                 {a.installed && <Badge variant="success" className="px-1.5 py-0 text-[9px]">{a.version.slice(0, 12)}</Badge>}
                 {a.serviceUp && (
                   <Badge variant="secondary" className="gap-0.5 px-1.5 py-0 text-[9px]">
-                    <Wifi className="h-2 w-2" />Live
+                    <Wifi className="h-2 w-2" />在线
                   </Badge>
                 )}
               </div>
@@ -250,11 +248,11 @@ function AgentsSection() {
                   )}
                   <Button variant="secondary" size="sm" className="h-7 gap-1 text-xs"
                     onClick={() => api.launchAgent(a.id)}>
-                    <Play className="h-3 w-3" />Launch
+                    <Play className="h-3 w-3" />启动
                   </Button>
                 </>
               ) : (
-                <Button size="sm" className="h-7 text-xs" onClick={() => install(a.id)}>Install</Button>
+                <Button size="sm" className="h-7 text-xs" onClick={() => install(a.id)}>安装</Button>
               )}
             </div>
             {installLog[a.id] && <span className="text-[10px] text-muted-foreground">{installLog[a.id]}</span>}
@@ -262,7 +260,7 @@ function AgentsSection() {
         ))}
         {!agents.length && (
           <div className="py-4 text-center text-xs text-muted-foreground">
-            <RefreshCw className="mx-auto mb-2 h-4 w-4 animate-spin" />Detecting...
+            <RefreshCw className="mx-auto mb-2 h-4 w-4 animate-spin" />探测中...
           </div>
         )}
       </div>

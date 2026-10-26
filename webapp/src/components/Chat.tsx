@@ -69,21 +69,21 @@ export default function Chat(p: Props) {
 
   function exportConv() {
     const text = p.conv.messages
-      .map((m) => (m.role === 'user' ? '## User\n\n' : '## Assistant\n\n') + m.content)
+      .map((m) => (m.role === 'user' ? '## 我\n\n' : '## 小鸣\n\n') + m.content)
       .join('\n\n---\n\n');
-    const blob = new Blob(['# ' + (p.conv.title || 'Conversation') + '\n\n' + text], { type: 'text/markdown' });
+    const blob = new Blob(['# ' + (p.conv.title || '对话') + '\n\n' + text], { type: 'text/markdown' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = (p.conv.title || 'conversation') + '.md';
+    a.download = (p.conv.title || '对话') + '.md';
     a.click();
   }
 
   async function runCommand(cmd: string) {
     setInput('');
-    if (cmd === '/clear') { if (confirm('Clear this conversation?')) p.onClear(); }
+    if (cmd === '/clear') { if (confirm('清空当前对话？')) p.onClear(); }
     else if (cmd === '/export') exportConv();
     else if (cmd === '/rename') {
-      const t = prompt('Rename', p.conv.title);
+      const t = prompt('重命名对话', p.conv.title);
       if (t?.trim()) p.onRename(t.trim());
     } else if (cmd === '/memory') setMemoryView(await api.getMemory());
   }
@@ -114,18 +114,23 @@ export default function Chat(p: Props) {
 
   return (
     <main className="flex h-screen min-w-0 flex-1 flex-col">
-      {/* 顶栏（简化：侧栏已管理对话） */}
+      {/* 顶栏 */}
       <header className="flex items-center gap-2 border-b px-4 py-2">
-        <span className="text-sm font-medium text-foreground/80">{p.conv.title || 'New Chat'}</span>
+        <span
+          className="cursor-text text-sm font-medium text-foreground/80"
+          onDoubleClick={() => { const t = prompt('重命名', p.conv.title); if (t?.trim()) p.onRename(t.trim()); }}
+        >
+          {p.conv.title || '新对话'}
+        </span>
         <div className="ml-auto flex items-center gap-1.5">
           <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
             <Cpu className="h-3 w-3" />
-            {p.config.model?.split('-').slice(0, 2).join('-') || 'Setup'}
+            {p.config.model?.split('-').slice(0, 2).join('-') || '未配置'}
           </Badge>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={exportConv} title="Export">
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={exportConv} title="导出">
             <Download className="h-3.5 w-3.5" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={p.onOpenSettings} title="Settings">
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={p.onOpenSettings} title="设置">
             <Settings className="h-3.5 w-3.5" />
           </Button>
         </div>
@@ -136,10 +141,10 @@ export default function Chat(p: Props) {
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setMemoryView(null)}>
           <div className="shadow-pop max-h-[70vh] w-[520px] overflow-y-auto rounded-xl border bg-card p-5" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-              <Clock className="h-4 w-4 text-muted-foreground" />Memory
+              <Clock className="h-4 w-4 text-muted-foreground" />长期记忆
             </h3>
-            <pre className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{memoryView || '(empty)'}</pre>
-            <Button size="sm" variant="outline" className="mt-4" onClick={() => setMemoryView(null)}>Close</Button>
+            <pre className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">{memoryView || '（空）'}</pre>
+            <Button size="sm" variant="outline" className="mt-4" onClick={() => setMemoryView(null)}>关闭</Button>
           </div>
         </div>
       )}
@@ -171,28 +176,29 @@ export default function Chat(p: Props) {
             </div>
           )}
           <div className="relative">
-            {/* 弹出菜单 */}
+            {/* / 命令弹出 */}
             {slashCmds.length > 0 && (
               <div className="shadow-pop absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1.5">
                 {slashCmds.map((c, i) => (
                   <div key={c.cmd} className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs', i === slashIdx && 'bg-accent')}
                     onMouseDown={(e) => { e.preventDefault(); runCommand(c.cmd); }}>
                     <span className="text-primary">{c.icon}</span>
-                    <span className="font-medium text-foreground">{c.cmd}</span>
+                    <span className="font-medium">{c.cmd}</span>
                     <span className="text-muted-foreground">{c.desc}</span>
                   </div>
                 ))}
               </div>
             )}
+            {/* @ 技能弹出 */}
             {atSkills.length > 0 && slashCmds.length === 0 && (
               <div className="shadow-pop absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1.5">
-                <div className="px-3 py-1 text-[10px] text-muted-foreground">Skills (↑↓ Enter to activate)</div>
+                <div className="px-3 py-1 text-[10px] text-muted-foreground">技能（↑↓ 选择 · Enter 激活）</div>
                 {atSkills.map((s, i) => (
                   <div key={s.id} className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs', i === atIdx && 'bg-accent')}
                     onMouseDown={(e) => { e.preventDefault(); activateSkill(s.name); }}>
                     <Sparkles className="h-3 w-3 text-primary" />
                     <span className="font-medium">{s.name}</span>
-                    <span className="truncate text-muted-foreground">{s.description.slice(0, 40)}</span>
+                    <span className="truncate text-muted-foreground">{s.description.slice(0, 36)}</span>
                   </div>
                 ))}
               </div>
@@ -203,7 +209,7 @@ export default function Chat(p: Props) {
               <textarea
                 value={input}
                 rows={2}
-                placeholder="Describe your task..."
+                placeholder="描述你的任务..."
                 className="w-full resize-none bg-transparent px-4 pt-3.5 text-sm outline-none placeholder:text-muted-foreground/60"
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onKeyDown}
@@ -213,39 +219,22 @@ export default function Chat(p: Props) {
               />
               {/* 工具栏 */}
               <div className="flex items-center gap-0.5 px-3 pb-2.5 pt-1">
-                <button className="tool-btn" onClick={() => setInput((v) => v + '@')} title="Skills">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => setInput('/')} title="Commands">
-                  <Terminal className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => p.onOpenSettings()} title="AI Agents">
-                  <Bot className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => setInput('Search my knowledge base for ')} title="Search KB">
-                  <Search className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => setInput('Draw a ')} title="Generate Image">
-                  <Image className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => setInput('Speak with my voice: ')} title="TTS">
-                  <Mic className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => setInput('Every day at 9am ')} title="Schedule">
-                  <Clock className="h-3.5 w-3.5" />
-                </button>
-                <button className="tool-btn" onClick={() => setInput('Convert ')} title="Document">
-                  <FileText className="h-3.5 w-3.5" />
-                </button>
+                <button className="tool-btn" onClick={() => setInput((v) => v + '@')} title="技能"><Sparkles className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={() => setInput('/')} title="命令"><Terminal className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={p.onOpenSettings} title="AI 启动器"><Bot className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={() => setInput('搜一下我的文件库里关于 ')} title="搜库"><Search className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={() => setInput('画一张')} title="生图"><Image className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={() => setInput('用我的声音说：')} title="配音"><Mic className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={() => setInput('每天早上9点')} title="定时"><Clock className="h-3.5 w-3.5" /></button>
+                <button className="tool-btn" onClick={() => setInput('转换 ')} title="文档"><FileText className="h-3.5 w-3.5" /></button>
                 <div className="ml-auto flex items-center gap-2">
-                  <span className="text-[10px] text-muted-foreground/60">Shift+Enter</span>
                   {p.streaming ? (
                     <Button size="sm" variant="destructive" className="h-8 gap-1.5 rounded-xl px-4" onClick={p.onStop}>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />Stop
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />停止
                     </Button>
                   ) : (
                     <Button size="sm" className="h-8 gap-1.5 rounded-xl px-4" onClick={send} disabled={!input.trim()}>
-                      <ArrowUp className="h-3.5 w-3.5" />Send
+                      <ArrowUp className="h-3.5 w-3.5" />发送
                     </Button>
                   )}
                 </div>
@@ -258,7 +247,7 @@ export default function Chat(p: Props) {
   );
 }
 
-// ---------- 消息条 ----------
+/* ---------- 消息条 ---------- */
 function MessageItem({ m, isLast, streaming, copied, setCopied }: {
   m: Conversation['messages'][number]; isLast: boolean; streaming: boolean;
   copied: boolean; setCopied: (v: boolean) => void;
@@ -273,7 +262,7 @@ function MessageItem({ m, isLast, streaming, copied, setCopied }: {
     );
   }
   return (
-    <div className="group flex gap-3">
+    <div className="group relative flex gap-3">
       <div className="shadow-sm mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70">
         <Zap className="h-3 w-3 text-primary-foreground" />
       </div>
@@ -301,7 +290,7 @@ function MessageItem({ m, isLast, streaming, copied, setCopied }: {
         ) : isLast && streaming ? (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-            <span>Working...</span>
+            <span>工作中...</span>
           </div>
         ) : null}
       </div>
@@ -309,40 +298,33 @@ function MessageItem({ m, isLast, streaming, copied, setCopied }: {
   );
 }
 
-// ---------- 空状态 ----------
+/* ---------- 空状态 ---------- */
 function EmptyState({ onPick }: { onPick: (t: string) => void }) {
   const items = [
-    { icon: <Search className="h-4 w-4" />, label: 'Search knowledge base', text: 'Search my knowledge base for AI notes' },
-    { icon: <Image className="h-4 w-4" />, label: 'Generate image', text: 'Draw a cyberpunk city at night' },
-    { icon: <Code2 className="h-4 w-4" />, label: 'Code with pi', text: 'Use pi to write a TODO app' },
-    { icon: <Mic className="h-4 w-4" />, label: 'Voice clone', text: 'Speak with my voice: Hello, I am Xiaoming' },
-    { icon: <Clock className="h-4 w-4" />, label: 'Schedule task', text: 'Every day at 9am, research and write a daily report' },
-    { icon: <FileText className="h-4 w-4" />, label: 'Convert document', text: 'Convert C:/tmp/demo.docx to PDF' },
+    { icon: <Search className="h-4 w-4" />, label: '搜索文件库', text: '搜一下我的文件库里关于 AI 的笔记' },
+    { icon: <Image className="h-4 w-4" />, label: 'AI 生图', text: '画一张赛博朋克城市夜景' },
+    { icon: <Code2 className="h-4 w-4" />, label: 'pi 编码', text: '用 pi 帮我写一个 TODO 应用' },
+    { icon: <Mic className="h-4 w-4" />, label: '声音克隆', text: '用我的声音说：你好，我是小鸣' },
+    { icon: <Clock className="h-4 w-4" />, label: '定时任务', text: '每天早上9点调研写日报' },
+    { icon: <FileText className="h-4 w-4" />, label: '文档转换', text: '把 C:/tmp/demo.docx 转成 PDF' },
   ];
   return (
     <div className="flex flex-col items-center pt-20">
       <div className="shadow-pop mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary to-primary/60">
         <Zap className="h-7 w-7 text-primary-foreground" />
       </div>
-      <div className="bg-gradient-to-r from-foreground to-foreground/60 bg-clip-text text-2xl font-bold tracking-tight text-transparent">
-        Xiaoming AI Launcher
-      </div>
-      <div className="mt-2 text-sm text-muted-foreground">
-        40 tools · @skills · /commands · one sentence to get things done
-      </div>
+      <div className="text-2xl font-bold tracking-tight">小鸣AI启动器</div>
+      <div className="mt-2 text-sm text-muted-foreground">40 个工具 · @技能 · /命令 · 一句话搞定</div>
       <div className="mt-10 grid w-full max-w-lg grid-cols-2 gap-2">
         {items.map((s, i) => (
-          <button
-            key={i}
-            onClick={() => onPick(s.text)}
-            className="shadow-card group flex items-center gap-3 rounded-xl border bg-card p-3.5 text-left transition-all hover:border-primary/40 hover:shadow-pop"
-          >
+          <button key={i} onClick={() => onPick(s.text)}
+            className="shadow-card group flex items-center gap-3 rounded-xl border bg-card p-3.5 text-left transition-all hover:border-primary/40 hover:shadow-pop">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
               {s.icon}
             </div>
             <div>
               <div className="text-xs font-medium">{s.label}</div>
-              <div className="text-[11px] text-muted-foreground">{s.text.slice(0, 36)}...</div>
+              <div className="text-[11px] text-muted-foreground">{s.text.slice(0, 36)}</div>
             </div>
           </button>
         ))}
@@ -351,7 +333,7 @@ function EmptyState({ onPick }: { onPick: (t: string) => void }) {
   );
 }
 
-// ---------- 过程块 ----------
+/* ---------- 过程块 ---------- */
 const stepIcon: Record<string, React.ReactNode> = {
   llm: <Sparkles className="h-2.5 w-2.5" />,
   tool: <Cpu className="h-2.5 w-2.5" />,
@@ -379,9 +361,9 @@ function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
             <Loader2 className="h-3 w-3 animate-spin text-primary" />
           </div>
         )}
-        <span className="font-medium">{done ? 'Completed' : 'Working'}</span>
+        <span className="font-medium">{done ? '已完成' : '正在工作'}</span>
         <span className="text-muted-foreground">
-          {done ? `${Math.max(1, secs)}s` : `${secs}s`} · {steps.length} steps
+          {done ? `${Math.max(1, secs)}s` : `${secs}s`} · {steps.length} 步
         </span>
         <ChevronDown className={cn('ml-auto h-3.5 w-3.5 text-muted-foreground/50 transition-transform', open && 'rotate-180')} />
       </button>
@@ -390,17 +372,11 @@ function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
           {steps.map((s, i) => (
             <div key={i} className="flex items-center gap-2 rounded-md px-1.5 py-1 hover:bg-accent/30">
               <span className={cn('flex w-4 items-center justify-center', s.ok === false && 'text-destructive')}>
-                {s.running
-                  ? <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                  : (stepIcon[s.kind || 'info'] || <FileText className="h-2.5 w-2.5" />)}
+                {s.running ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : (stepIcon[s.kind || 'info'] || <FileText className="h-2.5 w-2.5" />)}
               </span>
               <span className="shrink-0 text-[11px] font-medium">{s.title}</span>
-              {s.detail ? (
-                <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground" title={s.detail}>{s.detail}</span>
-              ) : null}
-              {s.ms != null && !s.running ? (
-                <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground/60">{s.ms}ms</span>
-              ) : null}
+              {s.detail ? <span className="min-w-0 flex-1 truncate text-[10px] text-muted-foreground" title={s.detail}>{s.detail}</span> : null}
+              {s.ms != null && !s.running ? <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground/60">{s.ms}ms</span> : null}
             </div>
           ))}
         </div>
@@ -408,4 +384,3 @@ function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
     </div>
   );
 }
-

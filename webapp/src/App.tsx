@@ -8,6 +8,8 @@ import Onboarding, { shouldShowOnboarding } from '@/components/Onboarding';
 
 const CONVS_KEY = 'xm.conversations';
 const CUR_KEY = 'xm.currentConv';
+const LEGACY_CONVS_KEY = 'codeming.conversations';
+const LEGACY_FOLDERS_KEY = 'codeming.folders';
 
 function newConv(): Conversation {
   return { id: 'c' + Date.now() + Math.random().toString(36).slice(2, 6), title: '新对话', folder: '', messages: [], updatedAt: Date.now() };
@@ -17,16 +19,37 @@ function loadConvs(): Conversation[] {
   try {
     const l = JSON.parse(localStorage.getItem(CONVS_KEY) || '[]');
     if (Array.isArray(l) && l.length) return l;
-  } catch { /* ignore */ }
+  } catch { /* */ }
+  // 迁移旧版对话（codeming.* → xm.*）
+  try {
+    const old = JSON.parse(localStorage.getItem(LEGACY_CONVS_KEY) || '[]');
+    if (Array.isArray(old) && old.length) {
+      localStorage.setItem(CONVS_KEY, JSON.stringify(old));
+      return old;
+    }
+  } catch { /* */ }
   return [newConv()];
+}
+
+function loadFolders(): string[] {
+  try {
+    const f = JSON.parse(localStorage.getItem('xm.folders') || '[]');
+    if (Array.isArray(f) && f.length) return f;
+  } catch { /* */ }
+  try {
+    const old = JSON.parse(localStorage.getItem(LEGACY_FOLDERS_KEY) || '[]');
+    if (Array.isArray(old) && old.length) {
+      localStorage.setItem('xm.folders', JSON.stringify(old));
+      return old;
+    }
+  } catch { /* */ }
+  return [];
 }
 
 export default function App() {
   const [convs, setConvs] = useState<Conversation[]>(loadConvs);
   const [curId, setCurId] = useState<string>(() => localStorage.getItem(CUR_KEY) || '');
-  const [folders, setFolders] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem('xm.folders') || '[]'); } catch { return []; }
-  });
+  const [folders, setFolders] = useState<string[]>(loadFolders);
   const [skills, setSkills] = useState<Skill[]>([]);
   const [activeSkills, setActiveSkills] = useState<string[]>([]);
   const [config, setConfig] = useState<AppConfig>({});
@@ -115,7 +138,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground dark">
+    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
       <Sidebar
         convs={convs}
         curId={cur.id}
@@ -125,8 +148,8 @@ export default function App() {
         onSelect={(id) => { if (!streaming) setCurId(id); }}
         onNew={() => { const c = newConv(); setConvs((p) => [c, ...p]); setCurId(c.id); }}
         onNewFolder={() => { const n = prompt('Folder name'); if (n?.trim()) setFolders((p) => (p.includes(n.trim()) ? p : [...p, n.trim()])); }}
-        onMove={(id, folder) => setConvs((p) => p.map((c) => (c.id === id ? { ...c, folder } : c)))}
-        onDelete={(id) => setConvs((p) => (p.length > 1 ? p.filter((c) => c.id !== id) : [newConv()]))}
+        onMove={(id: string, folder: string) => setConvs((p) => p.map((c) => (c.id === id ? { ...c, folder } : c)))}
+        onDelete={(id: string) => setConvs((p) => (p.length > 1 ? p.filter((c) => c.id !== id) : [newConv()]))}
         onActivateSkill={(name) => setActiveSkills((p) => (p.includes(name) ? p.filter((x) => x !== name) : [...p, name]))}
         onOpenSettings={() => setSettingsOpen(true)}
       />
@@ -138,7 +161,7 @@ export default function App() {
         onSend={send}
         onStop={stop}
         onClear={() => patchCur((c) => ({ ...c, messages: [], title: 'New Chat' }))}
-        onRename={(t) => patchCur((c) => ({ ...c, title: t }))}
+        onRename={(t: string) => patchCur((c) => ({ ...c, title: t }))}
         onOpenSettings={() => setSettingsOpen(true)}
         config={config}
       />
