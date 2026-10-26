@@ -114,6 +114,7 @@ export default function App() {
     <div className="h-screen w-full overflow-hidden bg-background text-foreground dark">
       <Chat
         conv={cur}
+        convs={convs}
         streaming={streaming}
         activeSkills={activeSkills}
         onRemoveSkill={(n) => setActiveSkills((p) => p.filter((x) => x !== n))}
@@ -122,6 +123,9 @@ export default function App() {
         onClear={() => patchCur((c) => ({ ...c, messages: [], title: '新对话' }))}
         onRename={(t) => patchCur((c) => ({ ...c, title: t }))}
         onOpenSettings={() => setSettingsOpen(true)}
+        onSelectConv={(id) => { if (!streaming) setCurId(id); }}
+        onNewConv={() => { const c = newConv(); setConvs((p) => [c, ...p]); setCurId(c.id); }}
+        onDeleteConv={(id) => setConvs((p) => (p.length > 1 ? p.filter((c) => c.id !== id) : [newConv()]))}
         config={config}
       />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} config={config} onSaved={(c) => setConfig(c)} />

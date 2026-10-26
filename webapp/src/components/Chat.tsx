@@ -2,15 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { renderMarkdown, api } from '@/lib/api';
-import { cn } from '@/lib/utils';
+import { cn, relTime } from '@/lib/utils';
 import type { AppConfig, Conversation, StepInfo } from '@/types';
 import {
-  Bot, Check, ChevronUp, Copy, Download, Loader2, Settings, Sparkles, X, Zap,
+  Bot, Check, ChevronUp, Copy, Download, History, Loader2, Plus, Settings, Sparkles, Trash2, X, Zap,
   Terminal, Search, Image, FileText, Clock, Wand2,
 } from 'lucide-react';
 
 interface Props {
   conv: Conversation;
+  convs: Conversation[];
   streaming: boolean;
   activeSkills: string[];
   onRemoveSkill: (n: string) => void;
@@ -19,6 +20,9 @@ interface Props {
   onClear: () => void;
   onRename: (t: string) => void;
   onOpenSettings: () => void;
+  onSelectConv: (id: string) => void;
+  onNewConv: () => void;
+  onDeleteConv: (id: string) => void;
   config: AppConfig;
 }
 
@@ -38,6 +42,8 @@ export default function Chat(p: Props) {
   const [slashIdx, setSlashIdx] = useState(0);
   const [memoryView, setMemoryView] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [showSkills, setShowSkills] = useState(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -121,15 +127,44 @@ export default function Chat(p: Props) {
 
   return (
     <main className="flex h-screen min-w-0 flex-1 flex-col bg-background text-foreground dark">
-      {/* 顶栏：极简 */}
+      {/* 顶栏 */}
       <header className="flex items-center gap-2 border-b px-4 py-2">
         <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">鸣</div>
-        <span
-          className="cursor-text truncate text-sm font-medium"
-          onDoubleClick={() => { const t = prompt('重命名', p.conv.title); if (t?.trim()) p.onRename(t.trim()); }}
-        >
-          {p.conv.title || '新对话'}
-        </span>
+        {/* 对话历史下拉 */}
+        <div className="relative">
+          <button
+            className="flex items-center gap-1.5 text-sm font-medium hover:text-primary"
+            onClick={() => setShowHistory(!showHistory)}
+          >
+            <span className="max-w-48 truncate">{p.conv.title || '新对话'}</span>
+            <History className="h-3.5 w-3.5 text-muted-foreground" />
+          </button>
+          {showHistory && (
+            <HistoryPanel
+              convs={p.convs || []}
+              curId={p.conv.id}
+              onSelect={(id) => { p.onSelectConv(id); setShowHistory(false); }}
+              onNew={() => { p.onNewConv(); setShowHistory(false); }}
+              onDelete={(id) => p.onDeleteConv(id)}
+              onClose={() => setShowHistory(false)}
+            />
+          )}
+        </div>
+        {/* 技能浏览 */}
+        <div className="relative">
+          <button
+            className={cn('flex items-center gap-1 rounded-lg px-2 py-1 text-xs', showSkills ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:text-foreground')}
+            onClick={() => { setShowSkills(!showSkills); setShowHistory(false); }}
+          >
+            <Sparkles className="h-3.5 w-3.5" />技能
+          </button>
+          {showSkills && (
+            <SkillsPanel
+              onActivate={(name) => { activateSkill(name); setShowSkills(false); }}
+              onClose={() => setShowSkills(false)}
+            />
+          )}
+        </div>
         <Badge variant="secondary" className="ml-auto text-[10px]">
           {p.config.model || '未配置模型'}
         </Badge>
@@ -284,6 +319,103 @@ function ToolBtn({ icon, label, onClick, active }: { icon: React.ReactNode; labe
 
 function Popup({ children }: { children: React.ReactNode }) {
   return <div className="absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1.5 shadow-lg">{children}</div>;
+}
+
+// ---------- 对话历史面板（顶栏下拉） ----------
+function HistoryPanel({ convs, curId, onSelect, onNew, onDelete, onClose }: {
+  convs: Conversation[];
+  curId: string;
+  onSelect: (id: string) => void;
+  onNew: () => void;
+  onDelete: (id: string) => void;
+  onClose: () => void;
+}) {
+  const sorted = [...convs].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20);
+  return (
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} />
+      <div className="absolute left-0 top-full z-50 mt-1 w-72 rounded-xl border bg-card p-1.5 shadow-xl">
+        <div className="flex items-center justify-between px-2 py-1.5">
+          <span className="text-xs font-medium text-muted-foreground">对话历史</span>
+          <Button variant="ghost" size="sm" className="h-6 gap-1 text-xs" onClick={onNew}>
+            <Plus className="h-3 w-3" />新对话
+          </Button>
+        </div>
+        <div className="max-h-72 overflow-y-auto">
+          {sorted.map((c) => (
+            <div
+              key={c.id}
+              className={cn(
+                'group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-accent/50',
+                c.id === curId && 'bg-primary/15 text-primary',
+              )}
+              onClick={() => onSelect(c.id)}
+            >
+              <span className="min-w-0 flex-1 truncate font-medium">{c.title || '新对话'}</span>
+              <span className="text-[9px] text-muted-foreground">{relTime(c.updatedAt)}</span>
+              <button
+                className="hidden text-muted-foreground hover:text-destructive group-hover:block"
+                onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}
+              >
+                <Trash2 className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+          {!sorted.length && <div className="px-3 py-4 text-center text-xs text-muted-foreground">暂无历史</div>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+// ---------- 技能浏览面板（顶栏下拉） ----------
+function SkillsPanel({ onActivate, onClose }: { onActivate: (name: string) => void; onClose: () => void }) {
+  const [query, setQuery] = useState('');
+  const skills: { id: string; name: string; description: string; category?: string }[] = (window as any).__xmSkills || [];
+  const filtered = query.trim()
+    ? skills.filter((s) => (s.name + s.description).toLowerCase().includes(query.toLowerCase()))
+    : skills;
+  const byCat: Record<string, typeof skills> = {};
+  for (const s of filtered) {
+    const c = s.category || '未分类';
+    if (!byCat[c]) byCat[c] = [];
+    byCat[c].push(s);
+  }
+  return (
+    <>
+      <div className="fixed inset-0 z-40" onClick={onClose} />
+      <div className="absolute left-0 top-full z-50 mt-1 w-80 rounded-xl border bg-card p-1.5 shadow-xl">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="搜索技能…"
+          className="mb-1.5 w-full rounded-lg border bg-transparent px-3 py-1.5 text-xs outline-none focus:border-ring"
+          autoFocus
+        />
+        <div className="max-h-72 overflow-y-auto">
+          {Object.entries(byCat).map(([cat, list]) => (
+            <div key={cat}>
+              <div className="px-2 py-1 text-[10px] font-medium text-muted-foreground">{cat} ({list.length})</div>
+              {list.map((s) => (
+                <button
+                  key={s.id}
+                  className="flex w-full items-start gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-accent/50"
+                  onClick={() => onActivate(s.name)}
+                >
+                  <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{s.name}</span>
+                    <span className="block truncate text-[10px] text-muted-foreground">{s.description}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+          {!filtered.length && <div className="px-3 py-4 text-center text-xs text-muted-foreground">无匹配</div>}
+        </div>
+      </div>
+    </>
+  );
 }
 
 function EmptyState({ onPick }: { onPick: (t: string) => void }) {
