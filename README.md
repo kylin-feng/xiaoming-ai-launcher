@@ -10,7 +10,6 @@
 npm install
 npm run serve     # Web 形态 · Node 后端 → http://127.0.0.1:5188
 npm run serve-go  # Web 形态 · Go 后端   → http://127.0.0.1:5288（单二进制，前端同一份）
-npm start         # 桌面形态（Electron，可选，需 npm i 后）
 npm test          # 全量回归（15 个测试脚本，500+ 断言，无需真实 Key）
 ```
 
@@ -74,7 +73,7 @@ Node sidecar（goserver/sidecar.js）委托执行。整合包运行时装进 run
 | `server/lib/` | 工具与外部集成模块（tools.js 是工具执行器标杆） |
 | `server/index.js` | 后端入口与全部路由 |
 | `web/` | 前端；`api.js` 是前后端唯一契约 |
-| `desktop/main.js` | Electron 壳 |
+| `~~已移除~~` | Electron 壳 |
 | `test/` | verify-* 回归测试 + mock LLM（`npm run mock`） |
 | `skills/` `prompts/` | 内置技能与提示词模板 |
 | `DESIGN.md` | 演进蓝图（P0 同核 → P3 发布） |

@@ -2,17 +2,12 @@
   "name": "codeming",
   "version": "0.1.0",
   "description": "Skill酒馆 - 专注 Skill 的分享与执行",
-  "main": "desktop/main.js",
   "author": "Skill酒馆",
   "license": "MIT",
   "scripts": {
-    "start": "electron .",
-    "dev": "electron . --dev",
-    "start:packaged": "electron dist/win-unpacked/SkillTavern.exe",
     "test": "node test/test-chat.js && node test/verify-steps.js && node test/verify-delete-confirm.js && node test/verify-recycle-bin.js && node test/verify-github-skills.js && node test/verify-skill-search.js && node test/verify-skill-activation.js && node test/verify-custom-skills.js && node test/verify-tools-x.js && node test/verify-skill-import.js && node test/verify-llm-retry.js && node test/verify-kb.js && node test/verify-vault.js && node test/verify-agents.js",
     "mock": "node test/mock-llm.js",
     "pi": "pi --mode rpc --no-session",
-    "pack": "electron-builder --win --x64",
     "serve": "node server/index.js",
     "serve-go": "go run ./goserver",
     "build-go": "go build -o goserver/xiaoming-server.exe ./goserver",
@@ -24,53 +19,5 @@
     "highlight.js": "^11.12.0",
     "marked": "^14.1.2",
     "puppeteer-core": "^25.10.0"
-  },
-  "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
-  },
-  "build": {
-    "appId": "com.skilltavern.app",
-    "productName": "SkillTavern",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "desktop/**/*",
-      "server/**/*",
-      "web/**/*",
-      "skills/**/*",
-      "prompts/**/*",
-      "pi-extension/**/*",
-      "relay.default.json",
-      "package.json",
-      "node_modules/**/*"
-    ],
-    "extraResources": [
-      {
-        "from": "prompts",
-        "to": "prompts"
-      },
-      {
-        "from": "pi-runtime",
-        "to": "pi-runtime"
-      },
-      {
-        "from": "skills",
-        "to": "skills"
-      }
-    ],
-    "win": {
-      "target": [
-        "nsis"
-      ],
-      "icon": "build/icon.png",
-      "artifactName": "SkillTavern-${version}-setup.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
-    }
   }
 }
