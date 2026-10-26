@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, connectEvents } from '@/lib/api';
-import type { AgentInfo, AppConfig, Conversation, Skill } from '@/types';
-import Sidebar from '@/components/Sidebar';
+import { api, connectEvents, streamChat, stopChat } from '@/lib/api';
+import type { AppConfig, Conversation, Skill } from '@/types';
 import Chat from '@/components/Chat';
 import SettingsDialog from '@/components/SettingsDialog';
+import Onboarding, { shouldShowOnboarding } from '@/components/Onboarding';
 
 const CONVS_KEY = 'xm.conversations';
-const FOLDERS_KEY = 'xm.folders';
 const CUR_KEY = 'xm.currentConv';
 
 function newConv(): Conversation {
@@ -24,15 +23,12 @@ function loadConvs(): Conversation[] {
 export default function App() {
   const [convs, setConvs] = useState<Conversation[]>(loadConvs);
   const [curId, setCurId] = useState<string>(() => localStorage.getItem(CUR_KEY) || '');
-  const [folders, setFolders] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem(FOLDERS_KEY) || '[]'); } catch { return []; }
-  });
-  const [skills, setSkills] = useState<Skill[]>([]);
+  const [skills, setSkills] = useState<Skill[]>([]); void skills;
   const [activeSkills, setActiveSkills] = useState<string[]>([]);
-  const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [config, setConfig] = useState<AppConfig>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [streaming, setStreaming] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(shouldShowOnboarding);
   const abortRef = useRef<AbortController | null>(null);
 
   const cur = convs.find((c) => c.id === curId) || convs[0];
@@ -42,22 +38,16 @@ export default function App() {
   }, [convs, curId]);
   useEffect(() => { localStorage.setItem(CONVS_KEY, JSON.stringify(convs)); }, [convs]);
   useEffect(() => { localStorage.setItem(CUR_KEY, curId); }, [curId]);
-  useEffect(() => { localStorage.setItem(FOLDERS_KEY, JSON.stringify(folders)); }, [folders]);
 
   useEffect(() => {
     api.getSkills().then((l: Skill[]) => { setSkills(l || []); (window as any).__xmSkills = l || []; }).catch(() => {});
-    refreshAgents();
     api.getConfig().then((r: { config: AppConfig }) => setConfig(r.config || {})).catch(() => {});
     const es = connectEvents({
       onSkillsUpdated: () => api.getSkills().then((l: Skill[]) => setSkills(l || [])).catch(() => {}),
-      onAgentInstall: () => { setTimeout(refreshAgents, 1600); },
+      onAgentInstall: () => {},
     });
     return () => es.close();
   }, []);
-
-  function refreshAgents() {
-    api.listAgents().then((l: AgentInfo[]) => setAgents(l || [])).catch(() => {});
-  }
 
   const patchCur = (fn: (c: Conversation) => Conversation) =>
     setConvs((prev) => prev.map((c) => (c.id === cur.id ? { ...fn(c), updatedAt: Date.now() } : c)));
@@ -121,23 +111,7 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background text-foreground dark">
-      <Sidebar
-        convs={convs}
-        curId={cur.id}
-        folders={folders}
-        skills={skills}
-        activeSkills={activeSkills}
-        agents={agents}
-        onSelect={(id) => { if (!streaming) setCurId(id); }}
-        onNew={() => { const c = newConv(); setConvs((p) => [c, ...p]); setCurId(c.id); }}
-        onNewFolder={() => { const n = prompt('新建文件夹名称'); if (n?.trim()) setFolders((p) => (p.includes(n.trim()) ? p : [...p, n.trim()])); }}
-        onMove={(id, folder) => setConvs((p) => p.map((c) => (c.id === id ? { ...c, folder } : c)))}
-        onDelete={(id) => setConvs((p) => (p.length > 1 ? p.filter((c) => c.id !== id) : [newConv()]))}
-        onActivateSkill={(name) => setActiveSkills((p) => (p.includes(name) ? p.filter((x) => x !== name) : [...p, name]))}
-        onRefreshAgents={refreshAgents}
-        onOpenSettings={() => setSettingsOpen(true)}
-      />
+    <div className="h-screen w-full overflow-hidden bg-background text-foreground dark">
       <Chat
         conv={cur}
         streaming={streaming}
@@ -147,9 +121,11 @@ export default function App() {
         onStop={stop}
         onClear={() => patchCur((c) => ({ ...c, messages: [], title: '新对话' }))}
         onRename={(t) => patchCur((c) => ({ ...c, title: t }))}
+        onOpenSettings={() => setSettingsOpen(true)}
         config={config}
       />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} config={config} onSaved={(c) => setConfig(c)} />
+      {showOnboarding && <Onboarding onDone={() => setShowOnboarding(false)} />}
     </div>
   );
 }
@@ -163,6 +139,3 @@ function upsertStep(steps: any[], s: any) {
   }
   return [...steps, s];
 }
-
-// 引入以使用 streamChat（避免 api 命名空间过长）
-import { streamChat, stopChat } from '@/lib/api';

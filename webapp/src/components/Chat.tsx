@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { renderMarkdown } from '@/lib/api';
+import { renderMarkdown, api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import type { AppConfig, Conversation, StepInfo } from '@/types';
-import { Check, ChevronUp, Copy, Download, Loader2, X } from 'lucide-react';
+import {
+  Bot, Check, ChevronUp, Copy, Download, Loader2, Settings, Sparkles, X, Zap,
+  Terminal, Search, Image, FileText, Clock, Wand2,
+} from 'lucide-react';
 
 interface Props {
   conv: Conversation;
@@ -14,16 +17,17 @@ interface Props {
   onSend: (t: string) => void;
   onStop: () => void;
   onClear: () => void;
-  onRename: (title: string) => void;
+  onRename: (t: string) => void;
+  onOpenSettings: () => void;
   config: AppConfig;
 }
 
 const COMMANDS = [
-  { cmd: '/clear', desc: '清空当前对话' },
-  { cmd: '/memory', desc: '查看长期记忆' },
-  { cmd: '/export', desc: '导出对话为 Markdown' },
-  { cmd: '/rename', desc: '重命名对话' },
-  { cmd: '/agents', desc: '重新探测 AI 运行时' },
+  { cmd: '/clear', desc: '清空对话', icon: <X className="h-3 w-3" /> },
+  { cmd: '/export', desc: '导出 Markdown', icon: <Download className="h-3 w-3" /> },
+  { cmd: '/rename', desc: '重命名对话', icon: <FileText className="h-3 w-3" /> },
+  { cmd: '/agents', desc: '重新探测 AI', icon: <Bot className="h-3 w-3" /> },
+  { cmd: '/memory', desc: '查看记忆', icon: <Clock className="h-3 w-3" /> },
 ];
 
 export default function Chat(p: Props) {
@@ -39,7 +43,6 @@ export default function Chat(p: Props) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [p.conv.messages]);
 
-  // @ 技能匹配
   const atMatch = useMemo(() => {
     const m = input.match(/@([^\s@]{0,20})$/);
     return m ? m[1] : null;
@@ -47,10 +50,9 @@ export default function Chat(p: Props) {
   const atSkills = useMemo(() => {
     if (atMatch === null) return [];
     const all: { id: string; name: string; description: string }[] = (window as any).__xmSkills || [];
-    return all.filter((s) => (s.name + s.description).toLowerCase().includes(atMatch!.toLowerCase())).slice(0, 6);
+    return all.filter((s) => (s.name + s.description).toLowerCase().includes(atMatch!.toLowerCase())).slice(0, 8);
   }, [atMatch]);
 
-  // / 命令匹配（仅在开头）
   const slashMatch = useMemo(() => {
     if (!input.startsWith('/') || /[\s\n]/.test(input.slice(1))) return null;
     return input.slice(1).toLowerCase();
@@ -79,15 +81,12 @@ export default function Chat(p: Props) {
 
   async function runCommand(cmd: string) {
     setInput('');
-    if (cmd === '/clear') {
-      if (confirm('清空当前对话？')) p.onClear();
-    } else if (cmd === '/export') {
-      exportConv();
-    } else if (cmd === '/rename') {
+    if (cmd === '/clear') { if (confirm('清空当前对话？')) p.onClear(); }
+    else if (cmd === '/export') exportConv();
+    else if (cmd === '/rename') {
       const t = prompt('重命名对话', p.conv.title);
       if (t?.trim()) p.onRename(t.trim());
     } else if (cmd === '/memory') {
-      const { api } = await import('@/lib/api');
       setMemoryView(await api.getMemory());
     } else if (cmd === '/agents') {
       document.dispatchEvent(new CustomEvent('xm-refresh-agents'));
@@ -97,67 +96,50 @@ export default function Chat(p: Props) {
   function send() {
     const t = input.trim();
     if (!t || p.streaming) return;
-    // 命令直接执行
     if (t.startsWith('/') && !t.includes(' ')) {
       const hit = COMMANDS.find((c) => c.cmd === t);
-      if (hit) {
-        runCommand(t);
-        return;
-      }
+      if (hit) { runCommand(t); return; }
     }
     setInput('');
     p.onSend(t);
   }
 
   function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    // IME 输入法组合期间不触发（中文输入关键修复）
     if (e.nativeEvent.isComposing || composingRef.current) return;
-
     if (atSkills.length) {
       if (e.key === 'ArrowDown') { e.preventDefault(); setAtIdx((i) => (i + 1) % atSkills.length); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setAtIdx((i) => (i - 1 + atSkills.length) % atSkills.length); return; }
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        activateSkill(atSkills[atIdx].name);
-        return;
-      }
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); activateSkill(atSkills[atIdx].name); return; }
     }
     if (slashCmds.length) {
       if (e.key === 'ArrowDown') { e.preventDefault(); setSlashIdx((i) => (i + 1) % slashCmds.length); return; }
       if (e.key === 'ArrowUp') { e.preventDefault(); setSlashIdx((i) => (i - 1 + slashCmds.length) % slashCmds.length); return; }
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runCommand(slashCmds[slashIdx].cmd); return; }
     }
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      send();
-    }
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
   }
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col">
-      {/* 顶栏 */}
-      <header className="flex items-center gap-2 border-b px-4 py-2.5">
+    <main className="flex h-screen min-w-0 flex-1 flex-col bg-background text-foreground dark">
+      {/* 顶栏：极简 */}
+      <header className="flex items-center gap-2 border-b px-4 py-2">
+        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground">鸣</div>
         <span
           className="cursor-text truncate text-sm font-medium"
-          onDoubleClick={() => {
-            const t = prompt('重命名对话', p.conv.title);
-            if (t?.trim()) p.onRename(t.trim());
-          }}
-          title="双击重命名"
+          onDoubleClick={() => { const t = prompt('重命名', p.conv.title); if (t?.trim()) p.onRename(t.trim()); }}
         >
           {p.conv.title || '新对话'}
         </span>
         <Badge variant="secondary" className="ml-auto text-[10px]">
-          {p.config.relay?.enabled ? '官方算力' : '自备 Key'} · {p.config.model || '未配置'}
+          {p.config.model || '未配置模型'}
         </Badge>
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={exportConv} title="导出 Markdown">
-          <Download className="h-3.5 w-3.5" />
-        </Button>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={exportConv} title="导出"><Download className="h-3.5 w-3.5" /></Button>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={p.onOpenSettings} title="设置"><Settings className="h-3.5 w-3.5" /></Button>
       </header>
 
-      {/* 记忆查看弹层 */}
+      {/* 记忆弹层 */}
       {memoryView !== null && (
-        <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/50" onClick={() => setMemoryView(null)}>
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50" onClick={() => setMemoryView(null)}>
           <div className="max-h-[70vh] w-[500px] overflow-y-auto rounded-xl border bg-card p-5 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-3 text-sm font-semibold">长期记忆</h3>
             <pre className="whitespace-pre-wrap text-xs text-muted-foreground">{memoryView || '（空）'}</pre>
@@ -167,26 +149,18 @@ export default function Chat(p: Props) {
       )}
 
       {/* 消息流 */}
-      <div className="flex-1 overflow-y-auto px-4 py-5">
-        <div className="mx-auto max-w-3xl space-y-5">
-          {p.conv.messages.length === 0 && (
-            <div className="flex flex-col items-center pt-20 text-muted-foreground">
-              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground">鸣</div>
-              <div className="text-lg font-semibold text-foreground">小鸣AI启动器</div>
-              <div className="mt-1 text-sm">左侧点技能 · @选技能 · /命令 · 让四家 agent 帮你干活</div>
-            </div>
-          )}
+      <div className="flex-1 overflow-y-auto px-4 py-4">
+        <div className="mx-auto max-w-3xl space-y-4">
+          {p.conv.messages.length === 0 && <EmptyState onPick={(t) => setInput(t)} />}
           {p.conv.messages.map((m, i) => (
             <div key={i} className={cn('flex gap-3', m.role === 'user' && 'justify-end')}>
               {m.role === 'assistant' && (
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">鸣</div>
+                <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-primary-foreground">鸣</div>
               )}
               <div className="group relative min-w-0 max-w-[85%] space-y-2">
                 {m.skills?.length ? (
                   <div className="flex flex-wrap gap-1">
-                    {m.skills.map((s, j) => (
-                      <Badge key={j} variant="outline" className="text-[10px] text-primary">技能：{s}</Badge>
-                    ))}
+                    {m.skills.map((s, j) => <Badge key={j} variant="outline" className="text-[10px] text-primary">{s}</Badge>)}
                   </div>
                 ) : null}
                 {m.steps?.length ? <ProcessBlock steps={m.steps} done={!(i === p.conv.messages.length - 1 && p.streaming)} /> : null}
@@ -194,26 +168,16 @@ export default function Chat(p: Props) {
                   <div className="rounded-2xl rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">{m.content}</div>
                 ) : m.content ? (
                   <>
-                    <div
-                      className="prose-chat text-sm leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }}
-                    />
+                    <div className="prose-chat text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: renderMarkdown(m.content) }} />
                     <button
-                      className="absolute -right-8 top-0 hidden text-muted-foreground hover:text-foreground group-hover:block"
-                      title="复制"
-                      onClick={() => {
-                        navigator.clipboard.writeText(m.content);
-                        setCopied(true);
-                        setTimeout(() => setCopied(false), 1200);
-                      }}
+                      className="absolute -right-7 top-0 hidden text-muted-foreground hover:text-foreground group-hover:block"
+                      onClick={() => { navigator.clipboard.writeText(m.content); setCopied(true); setTimeout(() => setCopied(false), 1200); }}
                     >
                       {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
                     </button>
                   </>
                 ) : i === p.conv.messages.length - 1 && p.streaming ? (
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> 工作中…
-                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin" /> 工作中…</div>
                 ) : null}
               </div>
             </div>
@@ -222,84 +186,136 @@ export default function Chat(p: Props) {
         </div>
       </div>
 
-      {/* 输入区 */}
-      <div className="border-t px-4 py-3">
+      {/* ========== ZCode 风格输入区 ========== */}
+      <div className="border-t px-4 pb-4 pt-3">
         <div className="mx-auto max-w-3xl">
+          {/* 激活的技能标签 */}
           {p.activeSkills.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {p.activeSkills.map((n) => (
-                <Badge key={n} variant="default" className="gap-1 text-[11px]">
-                  {n}
-                  <button onClick={() => p.onRemoveSkill(n)}><X className="h-3 w-3" /></button>
-                </Badge>
+                <Badge key={n} className="gap-1 text-[11px]">{n}<button onClick={() => p.onRemoveSkill(n)}><X className="h-3 w-3" /></button></Badge>
               ))}
             </div>
           )}
+
           <div className="relative">
-            {/* / 命令菜单 */}
+            {/* / 命令弹出 */}
             {slashCmds.length > 0 && (
               <Popup>
-                <div className="px-2 py-1 text-[10px] text-muted-foreground">命令（↑↓ 选择 · Enter 执行）</div>
                 {slashCmds.map((c, i) => (
-                  <div
-                    key={c.cmd}
-                    className={cn('cursor-pointer rounded-lg px-2 py-1.5 text-xs', i === slashIdx && 'bg-accent')}
-                    onMouseDown={(e) => { e.preventDefault(); runCommand(c.cmd); }}
-                  >
-                    <b className="text-primary">{c.cmd}</b> <span className="text-muted-foreground">{c.desc}</span>
+                  <div key={c.cmd} className={cn('flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs', i === slashIdx && 'bg-accent')}
+                    onMouseDown={(e) => { e.preventDefault(); runCommand(c.cmd); }}>
+                    <span className="text-primary">{c.icon}</span>
+                    <b>{c.cmd}</b> <span className="text-muted-foreground">{c.desc}</span>
                   </div>
                 ))}
               </Popup>
             )}
-            {/* @ 技能菜单 */}
+            {/* @ 技能弹出 */}
             {atSkills.length > 0 && slashCmds.length === 0 && (
               <Popup>
-                <div className="px-2 py-1 text-[10px] text-muted-foreground">技能（↑↓ 选择 · Enter 激活）</div>
+                <div className="px-2.5 py-1 text-[10px] text-muted-foreground">技能（↑↓ Enter 激活）</div>
                 {atSkills.map((s, i) => (
-                  <div
-                    key={s.id}
-                    className={cn('cursor-pointer rounded-lg px-2 py-1.5 text-xs', i === atIdx && 'bg-accent')}
-                    onMouseDown={(e) => { e.preventDefault(); activateSkill(s.name); }}
-                  >
-                    <b>{s.name}</b> <span className="text-muted-foreground">{s.description.slice(0, 40)}</span>
+                  <div key={s.id} className={cn('flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs', i === atIdx && 'bg-accent')}
+                    onMouseDown={(e) => { e.preventDefault(); activateSkill(s.name); }}>
+                    <Sparkles className="h-3 w-3 text-primary" />
+                    <b>{s.name}</b> <span className="text-muted-foreground">{s.description.slice(0, 36)}</span>
                   </div>
                 ))}
               </Popup>
             )}
-            <div className="flex items-end gap-2 rounded-2xl border bg-card p-2 focus-within:ring-1 focus-within:ring-ring">
+
+            {/* 输入框主体 */}
+            <div className="rounded-2xl border bg-card shadow-sm focus-within:border-ring focus-within:ring-1 focus-within:ring-ring">
               <textarea
                 value={input}
-                rows={1}
-                placeholder="输入消息（@选技能 · /命令 · Shift+回车换行）"
-                className="max-h-40 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm outline-none placeholder:text-muted-foreground"
+                rows={2}
+                placeholder="描述你的任务…（@选技能 · /命令）"
+                className="w-full resize-none bg-transparent px-4 pt-3 text-sm outline-none placeholder:text-muted-foreground"
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={onKeyDown}
                 onCompositionStart={() => (composingRef.current = true)}
                 onCompositionEnd={() => (composingRef.current = false)}
+                style={{ maxHeight: '160px' }}
               />
-              {p.streaming ? (
-                <Button size="sm" variant="destructive" onClick={p.onStop}>停止</Button>
-              ) : (
-                <Button size="sm" onClick={send} disabled={!input.trim()}>发送</Button>
-              )}
+              {/* 底部工具栏：ZCode 风格 */}
+              <div className="flex items-center gap-1 px-3 pb-2.5 pt-1">
+                <ToolBtn icon={<Sparkles className="h-3.5 w-3.5" />} label="技能" onClick={() => setInput('@')} active={input.endsWith('@')} />
+                <ToolBtn icon={<Terminal className="h-3.5 w-3.5" />} label="命令" onClick={() => setInput('/')} active={input === '/'} />
+                <ToolBtn icon={<Bot className="h-3.5 w-3.5" />} label="AI军团" onClick={() => document.dispatchEvent(new CustomEvent('xm-open-settings-agents'))} />
+                <ToolBtn icon={<Search className="h-3.5 w-3.5" />} label="搜库" onClick={() => setInput('搜一下我的文件库里关于 ')} />
+                <ToolBtn icon={<Image className="h-3.5 w-3.5" />} label="生图" onClick={() => setInput('画一张')} />
+                <ToolBtn icon={<Wand2 className="h-3.5 w-3.5" />} label="配音" onClick={() => setInput('用我的声音说：')} />
+                <ToolBtn icon={<Clock className="h-3.5 w-3.5" />} label="定时" onClick={() => setInput('每天早上9点')} />
+                <div className="ml-auto flex items-center gap-2">
+                  <span className="text-[10px] text-muted-foreground">Shift+↵ 换行</span>
+                  {p.streaming ? (
+                    <Button size="sm" variant="destructive" className="h-8 rounded-xl px-4" onClick={p.onStop}>停止</Button>
+                  ) : (
+                    <Button size="sm" className="h-8 rounded-xl px-4" onClick={send} disabled={!input.trim()}>
+                      <Zap className="mr-1 h-3.5 w-3.5" />发送
+                    </Button>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-          <div className="mt-1 text-center text-[10px] text-muted-foreground">对话经本地后端处理 · 密码占位符注入永不上行</div>
         </div>
       </div>
     </main>
   );
 }
 
-function Popup({ children }: { children: React.ReactNode }) {
+// ---------- 子组件 ----------
+function ToolBtn({ icon, label, onClick, active }: { icon: React.ReactNode; label: string; onClick: () => void; active?: boolean }) {
   return (
-    <div className="absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1 shadow-lg">
-      {children}
+    <button
+      onClick={onClick}
+      className={cn(
+        'flex items-center gap-1 rounded-lg px-2 py-1.5 text-[10px] font-medium transition-colors',
+        active ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-accent hover:text-foreground',
+      )}
+    >
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+    </button>
+  );
+}
+
+function Popup({ children }: { children: React.ReactNode }) {
+  return <div className="absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1.5 shadow-lg">{children}</div>;
+}
+
+function EmptyState({ onPick }: { onPick: (t: string) => void }) {
+  const suggestions = [
+    { icon: <Search className="h-4 w-4" />, text: '搜一下我的文件库里关于 AI 的笔记' },
+    { icon: <Image className="h-4 w-4" />, text: '画一张赛博朋克风格的城市夜景' },
+    { icon: <Bot className="h-4 w-4" />, text: '用 pi 帮我写一个 TODO 应用' },
+    { icon: <Wand2 className="h-4 w-4" />, text: '用我的声音说：你好，我是小鸣' },
+    { icon: <Clock className="h-4 w-4" />, text: '每天早上9点帮我调研写日报' },
+    { icon: <FileText className="h-4 w-4" />, text: '把 C:/tmp/demo.docx 转成 PDF' },
+  ];
+  return (
+    <div className="flex flex-col items-center pt-16">
+      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary text-3xl font-bold text-primary-foreground">鸣</div>
+      <div className="text-2xl font-bold">小鸣AI启动器</div>
+      <div className="mt-2 text-sm text-muted-foreground">40 个工具 · @选技能 · /命令 · 一句话搞定</div>
+      <div className="mt-8 grid w-full max-w-md grid-cols-1 gap-2 sm:grid-cols-2">
+        {suggestions.map((s, i) => (
+          <button
+            key={i}
+            onClick={() => onPick(s.text)}
+            className="flex items-center gap-3 rounded-xl border bg-card p-3 text-left text-xs hover:border-ring hover:bg-accent/50"
+          >
+            <span className="text-primary">{s.icon}</span>
+            <span>{s.text}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-// ---------- 智谱/dsh 风格过程块 ----------
 const stepIcons: Record<string, string> = {
   llm: '✦', tool: '◆', bash: '❯', browser: '⌗', skill: '✧', memory: '◈',
   thinking: '…', stderr: '⚠', info: '·', user: '●', done: '✓', error: '✕',
@@ -308,20 +324,11 @@ const stepIcons: Record<string, string> = {
 function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
   const [open, setOpen] = useState(false);
   const [secs, setSecs] = useState(0);
-  useEffect(() => {
-    if (done) return;
-    const t = setInterval(() => setSecs((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, [done]);
-
+  useEffect(() => { if (done) return; const t = setInterval(() => setSecs((s) => s + 1), 1000); return () => clearInterval(t); }, [done]);
   return (
     <div className="rounded-xl border bg-muted/40 text-xs">
       <button className="flex w-full items-center gap-2 px-3 py-2" onClick={() => setOpen(!open)}>
-        {done ? (
-          <Check className="h-3.5 w-3.5 text-emerald-500" />
-        ) : (
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
-        )}
+        {done ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />}
         <span className="font-medium">{done ? '已完成 · 用时 ' + Math.max(1, secs) + 's' : '正在工作 ' + secs + 's'}</span>
         <span className="text-muted-foreground">{steps.length} 步</span>
         <ChevronUp className={cn('ml-auto h-3.5 w-3.5 text-muted-foreground transition-transform', open ? '' : 'rotate-180')} />
