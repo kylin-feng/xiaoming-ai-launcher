@@ -375,6 +375,45 @@ const TOOL_AI_CLOSE = {
   },
 };
 
+// ---------------- ComfyUI 生图/生视频 ----------------
+const TOOL_GENERATE_IMAGE = {
+  type: 'function',
+  function: {
+    name: 'generate_image',
+    description: '本地 ComfyUI 文生图。prompt 用英文效果更好。输出到 outputs/images/。',
+    parameters: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string', description: '画面描述（英文）' },
+        negative: { type: 'string', description: '负面提示词' },
+        width: { type: 'number', description: '宽，默认 1024' },
+        height: { type: 'number', description: '高，默认 1024' },
+        filename: { type: 'string', description: '文件名' },
+      },
+      required: ['prompt'],
+    },
+  },
+};
+
+const TOOL_GENERATE_VIDEO = {
+  type: 'function',
+  function: {
+    name: 'generate_video',
+    description: '本地 ComfyUI 文生视频（Wan2.1 1.3B，约 2 秒 49 帧）。需要 ComfyUI 已装 Wan 模型。',
+    parameters: {
+      type: 'object',
+      properties: {
+        prompt: { type: 'string' },
+        width: { type: 'number', description: '默认 832' },
+        height: { type: 'number', description: '默认 480' },
+        length: { type: 'number', description: '帧数，默认 49' },
+        filename: { type: 'string' },
+      },
+      required: ['prompt'],
+    },
+  },
+};
+
 // ---------------- 自动化：定时任务 + 行为日志 ----------------
 const TOOL_LIST_CRON = {
   type: 'function',
@@ -680,6 +719,8 @@ const TOOLS = [
   TOOL_FACE_SWAP,
   TOOL_TTS_SPEAK,
   TOOL_DIGITAL_HUMAN,
+  TOOL_GENERATE_IMAGE,
+  TOOL_GENERATE_VIDEO,
   TOOL_LIST_LOCAL_APPS,
   TOOL_RUN_AGENT,
   TOOL_LAUNCH_APP,
@@ -809,6 +850,8 @@ const TOOL_LABELS = {
   face_swap: 'AI换脸',
   tts_speak: 'AI配音',
   digital_human: '数字人',
+  generate_image: 'AI生图',
+  generate_video: 'AI生视频',
   list_local_apps: '列出本地应用',
   run_agent: '调用本地AI工具',
   launch_app: '启动应用',

@@ -422,6 +422,18 @@ async function executeTool(name, args = {}, opts = {}) {
         if (name === 'digital_human') return await media.digitalHuman(args);
       }
 
+      // ---- ComfyUI 生图/生视频 ----
+      case 'generate_image': {
+        const comfy = require('./comfy.js');
+        const r = await comfy.generateImage(args);
+        return r.error ? ('错误：' + r.error) : ('图片已生成：' + r.path);
+      }
+      case 'generate_video': {
+        const comfy = require('./comfy.js');
+        const r = await comfy.generateVideo(args);
+        return r.error ? ('错误：' + r.error) : ('视频已生成：' + r.path);
+      }
+
       default:
         return '未知工具：' + name;
     }
