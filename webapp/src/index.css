@@ -1,3 +1,4 @@
+/* 应用级全局样式（shadcn 质感） */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,43 +6,165 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 224 12% 12%;
+    --foreground: 224 12% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 224 12% 12%;
-    --primary: 226 100% 64%;
+    --card-foreground: 224 12% 10%;
+    --primary: 222 80% 50%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 94%;
-    --secondary-foreground: 224 12% 12%;
-    --muted: 220 14% 94%;
-    --muted-foreground: 220 9% 46%;
-    --accent: 226 100% 96%;
-    --accent-foreground: 226 80% 40%;
+    --secondary: 220 14% 95%;
+    --secondary-foreground: 224 12% 10%;
+    --muted: 220 14% 95%;
+    --muted-foreground: 220 9% 45%;
+    --accent: 222 80% 96%;
+    --accent-foreground: 222 80% 35%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 89%;
-    --input: 220 13% 89%;
-    --ring: 226 100% 64%;
-    --radius: 0.5rem;
+    --border: 220 13% 90%;
+    --input: 220 13% 90%;
+    --ring: 222 80% 50%;
+    --radius: 0.625rem;
   }
   .dark {
-    --background: 224 14% 7%;
-    --foreground: 220 14% 92%;
-    --card: 224 13% 10%;
-    --card-foreground: 220 14% 92%;
-    --primary: 226 100% 68%;
+    --background: 228 12% 6%;
+    --foreground: 220 14% 94%;
+    --card: 228 12% 8%;
+    --card-foreground: 220 14% 94%;
+    --primary: 222 90% 60%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 224 12% 16%;
-    --secondary-foreground: 220 14% 92%;
-    --muted: 224 12% 15%;
-    --muted-foreground: 220 9% 60%;
-    --accent: 226 60% 20%;
-    --accent-foreground: 226 100% 85%;
+    --secondary: 228 10% 13%;
+    --secondary-foreground: 220 14% 94%;
+    --muted: 228 10% 12%;
+    --muted-foreground: 220 8% 55%;
+    --accent: 222 60% 16%;
+    --accent-foreground: 222 90% 75%;
     --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 224 12% 18%;
-    --input: 224 12% 18%;
-    --ring: 226 100% 68%;
+    --border: 228 10% 14%;
+    --input: 228 10% 14%;
+    --ring: 222 90% 60%;
   }
-  * { @apply border-border; }
-  body { @apply bg-background text-foreground; font-family: system-ui, 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: 'Inter', 'SF Pro Text', -apple-system, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* 精致的卡片阴影 */
+  .shadow-card {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03), 0 1px 3px 0 rgb(0 0 0 / 0.05);
+  }
+  .shadow-pop {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 10px 15px -3px rgb(0 0 0 / 0.08);
+  }
+  .dark .shadow-card {
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.2), 0 1px 3px 0 rgb(0 0 0 / 0.3);
+  }
+  .dark .shadow-pop {
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 10px 15px -3px rgb(0 0 0 / 0.4);
+  }
+
+  /* Markdown 渲染 */
+  .prose-chat {
+    line-height: 1.75;
+  }
+  .prose-chat p {
+    margin: 0.5em 0;
+  }
+  .prose-chat pre {
+    @apply rounded-lg border bg-muted/50 p-3 text-xs;
+    overflow-x: auto;
+    margin: 0.5em 0;
+  }
+  .prose-chat code {
+    @apply rounded bg-muted px-1 py-0.5 text-[13px];
+    font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  }
+  .prose-chat pre code {
+    @apply bg-transparent p-0;
+  }
+  .prose-chat ul, .prose-chat ol {
+    @apply ml-4 space-y-0.5;
+    margin: 0.5em 0;
+  }
+  .prose-chat ul {
+    list-style: disc;
+  }
+  .prose-chat ol {
+    list-style: decimal;
+  }
+  .prose-chat blockquote {
+    @apply border-l-2 border-primary/40 pl-3 text-muted-foreground;
+    margin: 0.5em 0;
+  }
+  .prose-chat table {
+    @apply w-full border-collapse text-xs;
+  }
+  .prose-chat th, .prose-chat td {
+    @apply border border-border px-2 py-1 text-left;
+  }
+  .prose-chat th {
+    @apply bg-muted/50 font-medium;
+  }
+  .prose-chat h1, .prose-chat h2, .prose-chat h3 {
+    @apply mt-4 mb-2 font-semibold;
+  }
+  .prose-chat h1 { font-size: 1.1em; }
+  .prose-chat h2 { font-size: 1.05em; }
+  .prose-chat h3 { font-size: 1em; }
+  .prose-chat a {
+    @apply text-primary underline underline-offset-2;
+  }
+  .prose-chat hr {
+    @apply my-3 border-border;
+  }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-border;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/40;
+  }
+
+  /* 输入框 focus 动画 */
+  .input-glow {
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .input-glow:focus-within {
+    box-shadow: 0 0 0 1px hsl(var(--ring) / 0.3), 0 4px 12px hsl(var(--ring) / 0.08);
+  }
+
+  /* 过程块渐变 */
+  .proc-glass {
+    border: 1px solid hsl(var(--border));
+    background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.25) 100%);
+  }
+
+  /* 工具按钮 */
+  .tool-btn {
+    @apply flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-medium text-muted-foreground transition-all;
+  }
+  .tool-btn:hover {
+    @apply bg-accent/50 text-foreground;
+  }
+  .tool-btn:active {
+    transform: scale(0.97);
+  }
+  .tool-btn.active {
+    @apply bg-primary/10 text-primary;
+  }
 }
