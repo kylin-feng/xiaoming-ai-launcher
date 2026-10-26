@@ -125,9 +125,10 @@ export default function App() {
           return { ...c, messages: ms };
         });
       }
+    } finally {
+      setStreaming(false);
+      abortRef.current = null;
     }
-    setStreaming(false);
-    abortRef.current = null;
   }
 
   function stop() {
