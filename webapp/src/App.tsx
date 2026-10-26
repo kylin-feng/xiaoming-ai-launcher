@@ -4,7 +4,6 @@ import type { AppConfig, Conversation, Skill } from '@/types';
 import Sidebar from '@/components/Sidebar';
 import Chat from '@/components/Chat';
 import SettingsDialog from '@/components/SettingsDialog';
-import Onboarding, { shouldShowOnboarding } from '@/components/Onboarding';
 
 const CONVS_KEY = 'xm.conversations';
 const CUR_KEY = 'xm.currentConv';
@@ -55,7 +54,6 @@ export default function App() {
   const [config, setConfig] = useState<AppConfig>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [streaming, setStreaming] = useState(false);
-  const [showOnboarding, setShowOnboarding] = useState(shouldShowOnboarding);
   const abortRef = useRef<AbortController | null>(null);
 
   const cur = convs.find((c) => c.id === curId) || convs[0];
@@ -166,7 +164,6 @@ export default function App() {
         config={config}
       />
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} config={config} onSaved={(c) => setConfig(c)} />
-      {showOnboarding && <Onboarding onDone={() => setShowOnboarding(false)} />}
     </div>
   );
 }
