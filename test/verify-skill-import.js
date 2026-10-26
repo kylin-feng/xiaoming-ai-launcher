@@ -238,7 +238,7 @@ try {
   ok(/loadBundledSkills\(\)/.test(mainSrc2), '启动/刷新会载入内置技能');
   ok(/fetchFromGithub: false/.test(mainSrc2), 'GitHub 同步默认关闭');
   ok(/cfg\.skills\.fetchFromGithub\).{0,80}refreshGithubSkills/.test(mainSrc2), 'GitHub 拉取被开关包住（skills:refresh 通道）');
-  ok(/if \(!skillsCache\.skills\.length\) loadBundledSkills\(\)/.test(mainSrc2), '首聊前兜底载入内置技能');
+  ok(/skillsCache\(\)\.skills\.length\) skillsApi\.loadBundledSkills\(\)/.test(mainSrc2) || /skillsCache\.skills\.length\) loadBundledSkills\(\)/.test(mainSrc2), '首聊前兜底载入内置技能');
   ok(/bundled: true/.test(mainSrc2), '内置技能记录标 bundled');
 
   const pkg = JSON.parse(read('package.json'));
