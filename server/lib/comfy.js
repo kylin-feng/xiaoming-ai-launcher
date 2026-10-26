@@ -1,109 +1,122 @@
-// ComfyUI 客户端（文生图 + 文生视频），CommonJS
+// 生图/生视频：火山引擎 Seedream API（云端，无需本地 GPU）
+// 用户已有 VOLCANO_ARK_API_KEY，直接调用
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 const { ROOT } = require('../core/paths.js');
 
-const COMFY_URL = process.env.COMFY_URL || 'http://127.0.0.1:8188';
-const COMFY_CHECKPOINT = process.env.COMFY_CHECKPOINT || 'sd_xl_base_1.0.safetensors';
-const WAN = {
-  unet: process.env.COMFY_WAN_UNET || 'wan2.1_t2v_1.3B_fp16.safetensors',
-  clip: process.env.COMFY_WAN_CLIP || 'umt5_xxl_fp8_e4m3fn_scaled.safetensors',
-  vae: process.env.COMFY_WAN_VAE || 'wan_2.1_vae.safetensors',
-};
+const ARK_BASE = process.env.ARK_BASE_URL || 'https://ark.cn-beijing.volces.com/api/v3';
+const ARK_KEY = process.env.VOLCANO_ARK_API_KEY || process.env.VOLCANO_API_TOKEN || '';
 const OUTPUTS_DIR = path.join(ROOT, 'outputs');
 
-async function comfyUp() {
-  try {
-    const res = await fetch(COMFY_URL + '/system_stats', { signal: AbortSignal.timeout(1500) });
-    return res.ok;
-  } catch { return false; }
-}
-
-function textToImageWorkflow(o) {
-  var s = o.seed != null ? o.seed : Math.floor(Math.random() * 1e9);
-  return {
-    '3': { class_type: 'KSampler', inputs: { seed: s, steps: 25, cfg: 6.5, sampler_name: 'dpmpp_2m', scheduler: 'karras', denoise: 1, model: ['4', 0], positive: ['6', 0], negative: ['7', 0], latent_image: ['5', 0] } },
-    '4': { class_type: 'CheckpointLoaderSimple', inputs: { ckpt_name: COMFY_CHECKPOINT } },
-    '5': { class_type: 'EmptyLatentImage', inputs: { width: o.width || 1024, height: o.height || 1024, batch_size: 1 } },
-    '6': { class_type: 'CLIPTextEncode', inputs: { text: o.prompt, clip: ['4', 1] } },
-    '7': { class_type: 'CLIPTextEncode', inputs: { text: o.negative || 'bad quality', clip: ['4', 1] } },
-    '8': { class_type: 'VAEDecode', inputs: { samples: ['3', 0], vae: ['4', 2] } },
-    '9': { class_type: 'SaveImage', inputs: { filename_prefix: 'codeming', images: ['8', 0] } },
-  };
-}
-
+// Seedream 3.0 文生图
 async function generateImage(args) {
-  if (!(await comfyUp())) {
-    return { error: 'ComfyUI 未运行（' + COMFY_URL + '）。请先启动 ComfyUI；检查点名 ' + COMFY_CHECKPOINT };
+  if (!ARK_KEY) {
+    return { error: '未配置 VOLCANO_ARK_API_KEY 环境变量（火山引擎 API Key）' };
   }
-  var wf = textToImageWorkflow(args);
-  var q = await fetch(COMFY_URL + '/prompt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: wf }) }).then(function(r) { return r.json(); });
-  if (q.error) return { error: 'ComfyUI 拒绝: ' + JSON.stringify(q.error).slice(0, 200) };
-  for (var i = 0; i < 120; i++) {
-    await new Promise(function(r) { setTimeout(r, 2500); });
-    var hist = await fetch(COMFY_URL + '/history/' + q.prompt_id).then(function(r) { return r.json(); });
-    var item = hist[q.prompt_id];
-    if (!item) continue;
-    if (item.status && item.status.status_str === 'error') return { error: 'ComfyUI 执行出错' };
-    var imgs = item.outputs && item.outputs['9'] && item.outputs['9'].images;
-    if (imgs && imgs.length) {
-      var img = imgs[0];
-      var bin = await fetch(COMFY_URL + '/view?filename=' + encodeURIComponent(img.filename) + '&subfolder=' + encodeURIComponent(img.subfolder || '') + '&type=' + (img.type || 'output')).then(function(r) { return r.arrayBuffer(); });
-      var outDir = path.join(OUTPUTS_DIR, 'images');
-      fs.mkdirSync(outDir, { recursive: true });
-      var name = (args.filename || 'img_' + Date.now()).replace(/[\\/:*?"<>|]/g, '_');
-      var outPath = path.join(outDir, name + '.png');
-      fs.writeFileSync(outPath, Buffer.from(bin));
-      return { path: outPath, url: '/outputs/images/' + name + '.png' };
-    }
+
+  const model = process.env.SEEDREAM_MODEL || 'doubao-seedream-5-0-flash-260915';
+  const size = `${args.width || 1024}x${args.height || 1024}`;
+
+  const res = await fetch(`${ARK_BASE}/images/generations`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'authorization': `Bearer ${ARK_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      prompt: args.prompt,
+      negative_prompt: args.negative || '',
+      size,
+      response_format: 'url',
+      watermark: false,
+    }),
+    signal: AbortSignal.timeout(120000),
+  });
+
+  if (!res.ok) {
+    const err = await res.text().catch(() => '');
+    return { error: `Seedream API ${res.status}: ${err.slice(0, 200)}` };
   }
-  return { error: '生成超时' };
+
+  const data = await res.json();
+  const url = data?.data?.[0]?.url;
+  if (!url) return { error: 'API 返回无图片 URL: ' + JSON.stringify(data).slice(0, 200) };
+
+  // 下载到本地
+  const bin = await fetch(url).then((r) => r.arrayBuffer());
+  const outDir = path.join(OUTPUTS_DIR, 'images');
+  fs.mkdirSync(outDir, { recursive: true });
+  const name = (args.filename || `img_${Date.now()}`).replace(/[\\/:*?"<>|]/g, '_');
+  const ext = path.extname(url.split('?')[0]) || '.png';
+  const outPath = path.join(outDir, `${name}${ext}`);
+  fs.writeFileSync(outPath, Buffer.from(bin));
+
+  return { path: outPath, url: `/outputs/images/${name}${ext}`, model };
 }
 
-function textToVideoWorkflow(o) {
-  return {
-    '1': { class_type: 'UNETLoader', inputs: { unet_name: WAN.unet, weight_dtype: 'default' } },
-    '2': { class_type: 'CLIPLoader', inputs: { clip_name: WAN.clip, type: 'wan' } },
-    '3': { class_type: 'VAELoader', inputs: { vae_name: WAN.vae } },
-    '4': { class_type: 'ModelSamplingSD3', inputs: { model: ['1', 0], shift: 5.0 } },
-    '5': { class_type: 'CLIPTextEncode', inputs: { text: o.prompt, clip: ['2', 0] } },
-    '6': { class_type: 'CLIPTextEncode', inputs: { text: o.negative || '低质量', clip: ['2', 0] } },
-    '7': { class_type: 'EmptyHunyuanLatentVideo', inputs: { width: o.width || 832, height: o.height || 480, length: o.length || 49, batch_size: 1 } },
-    '8': { class_type: 'KSampler', inputs: { seed: Math.floor(Math.random() * 1e9), steps: 20, cfg: 6.0, sampler_name: 'euler', scheduler: 'simple', denoise: 1, model: ['4', 0], positive: ['5', 0], negative: ['6', 0], latent_image: ['7', 0] } },
-    '9': { class_type: 'VAEDecode', inputs: { samples: ['8', 0], vae: ['3', 0] } },
-    '10': { class_type: 'SaveAnimatedWEBP', inputs: { filename_prefix: 'codeming_video', images: ['9', 0], fps: 12, lossless: false, quality: 90, method: 'default' } },
-  };
-}
-
+// Wan 2.1 文生视频（火山引擎 API，如果支持；否则返回提示）
 async function generateVideo(args) {
-  if (!(await comfyUp())) {
-    return { error: 'ComfyUI 未运行。需要 Wan2.1 模型（' + WAN.unet + '）' };
+  if (!ARK_KEY) {
+    return { error: '未配置 VOLCANO_ARK_API_KEY 环境变量' };
   }
-  var wf = textToVideoWorkflow(args);
-  var q = await fetch(COMFY_URL + '/prompt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt: wf }) }).then(function(r) { return r.json(); });
-  if (q.error) return { error: 'ComfyUI 拒绝: ' + JSON.stringify(q.error).slice(0, 200) };
-  for (var i = 0; i < 180; i++) {
-    await new Promise(function(r) { setTimeout(r, 5000); });
-    var hist = await fetch(COMFY_URL + '/history/' + q.prompt_id).then(function(r) { return r.json(); });
-    var item = hist[q.prompt_id];
-    if (!item) continue;
-    if (item.status && item.status.status_str === 'error') return { error: '执行出错' };
-    var gifs = (item.outputs && item.outputs['10'] && (item.outputs['10'].gifs || item.outputs['10'].images));
-    if (gifs && gifs.length) {
-      var g = gifs[0];
-      var bin = await fetch(COMFY_URL + '/view?filename=' + encodeURIComponent(g.filename) + '&subfolder=' + encodeURIComponent(g.subfolder || '') + '&type=' + (g.type || 'output')).then(function(r) { return r.arrayBuffer(); });
-      var outDir = path.join(OUTPUTS_DIR, 'videos');
+
+  // 火山引擎视频生成（内容生成任务 API）
+  // POST /api/v3/contents/generations/tasks
+  const model = process.env.WAN_MODEL || 'doubao-seedance-1-0-lite-t2v-250428';
+
+  // 创建任务
+  const createRes = await fetch(`${ARK_BASE}/contents/generations/tasks`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'authorization': `Bearer ${ARK_KEY}`,
+    },
+    body: JSON.stringify({
+      model,
+      content: [
+        { type: 'text', text: args.prompt + ' --ratio 16:9 --duration 5' },
+      ],
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+
+  if (!createRes.ok) {
+    const err = await createRes.text().catch(() => '');
+    return { error: `视频 API ${createRes.status}: ${err.slice(0, 200)}` };
+  }
+
+  const taskData = await createRes.json();
+  const taskId = taskData?.id;
+  if (!taskId) return { error: '创建任务失败: ' + JSON.stringify(taskData).slice(0, 200) };
+
+  // 轮询任务状态
+  for (let i = 0; i < 120; i++) {
+    await new Promise((r) => setTimeout(r, 5000));
+    const statusRes = await fetch(`${ARK_BASE}/contents/generations/tasks/${taskId}`, {
+      headers: { 'authorization': `Bearer ${ARK_KEY}` },
+    });
+    const status = await statusRes.json();
+    if (status.status === 'succeeded') {
+      const videoUrl = status?.content?.video_url;
+      if (!videoUrl) return { error: '任务完成但无视频 URL' };
+      // 下载
+      const bin = await fetch(videoUrl).then((r) => r.arrayBuffer());
+      const outDir = path.join(OUTPUTS_DIR, 'videos');
       fs.mkdirSync(outDir, { recursive: true });
-      var name = (args.filename || 'video_' + Date.now()).replace(/[\\/:*?"<>|]/g, '_');
-      var ext = path.extname(g.filename) || '.webp';
-      var outPath = path.join(outDir, name + ext);
+      const name = (args.filename || `video_${Date.now()}`).replace(/[\\/:*?"<>|]/g, '_');
+      const ext = path.extname(videoUrl.split('?')[0]) || '.mp4';
+      const outPath = path.join(outDir, `${name}${ext}`);
       fs.writeFileSync(outPath, Buffer.from(bin));
-      return { path: outPath, url: '/outputs/videos/' + name + ext };
+      return { path: outPath, url: `/outputs/videos/${name}${ext}`, model };
+    }
+    if (status.status === 'failed') {
+      return { error: '视频生成失败: ' + (status?.error?.message || JSON.stringify(status).slice(0, 200)) };
     }
   }
-  return { error: '视频生成超时' };
+  return { error: '视频生成超时（10 分钟）' };
 }
 
-module.exports = { comfyUp: comfyUp, generateImage: generateImage, generateVideo: generateVideo };
+module.exports = { generateImage, generateVideo };
