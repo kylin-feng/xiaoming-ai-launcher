@@ -2,17 +2,16 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { renderMarkdown, api } from '@/lib/api';
-import { cn, relTime } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import type { AppConfig, Conversation, StepInfo } from '@/types';
 import {
   ArrowUp, Bot, Check, ChevronDown, Clock, Code2, Copy, Cpu, Download,
-  FileText, Image, Loader2, Mic, Plus, Search, Settings,
+  FileText, Image, Loader2, Mic, Search, Settings,
   Sparkles, Terminal, Trash2, Zap,
 } from 'lucide-react';
 
 interface Props {
   conv: Conversation;
-  convs: Conversation[];
   streaming: boolean;
   activeSkills: string[];
   onRemoveSkill: (n: string) => void;
@@ -21,9 +20,6 @@ interface Props {
   onClear: () => void;
   onRename: (t: string) => void;
   onOpenSettings: () => void;
-  onSelectConv: (id: string) => void;
-  onNewConv: () => void;
-  onDeleteConv: (id: string) => void;
   config: AppConfig;
 }
 
@@ -42,8 +38,6 @@ export default function Chat(p: Props) {
   const [slashIdx] = useState(0);
   const [memoryView, setMemoryView] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
-  const [showSkills, setShowSkills] = useState(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -120,40 +114,9 @@ export default function Chat(p: Props) {
 
   return (
     <main className="flex h-screen min-w-0 flex-1 flex-col">
-      {/* 顶栏 */}
+      {/* 顶栏（简化：侧栏已管理对话） */}
       <header className="flex items-center gap-2 border-b px-4 py-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70 shadow-sm">
-          <Zap className="h-3.5 w-3.5 text-primary-foreground" />
-        </div>
-        {/* 对话历史 */}
-        <div className="relative">
-          <button
-            className="flex items-center gap-1 text-sm font-medium text-foreground/90 hover:text-foreground"
-            onClick={() => { setShowHistory(!showHistory); setShowSkills(false); }}
-          >
-            <span className="max-w-40 truncate">{p.conv.title || 'New Chat'}</span>
-            <ChevronDown className="h-3 w-3 text-muted-foreground" />
-          </button>
-          {showHistory && (
-            <HistoryPanel convs={p.convs} curId={p.conv.id}
-              onSelect={(id) => { p.onSelectConv(id); setShowHistory(false); }}
-              onNew={() => { p.onNewConv(); setShowHistory(false); }}
-              onDelete={p.onDeleteConv} onClose={() => setShowHistory(false)} />
-          )}
-        </div>
-        {/* 技能 */}
-        <div className="relative">
-          <button
-            className={cn('tool-btn', showSkills && 'active')}
-            onClick={() => { setShowSkills(!showSkills); setShowHistory(false); }}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Skills</span>
-          </button>
-          {showSkills && (
-            <SkillsPanel onActivate={(n) => { activateSkill(n); setShowSkills(false); }} onClose={() => setShowSkills(false)} />
-          )}
-        </div>
+        <span className="text-sm font-medium text-foreground/80">{p.conv.title || 'New Chat'}</span>
         <div className="ml-auto flex items-center gap-1.5">
           <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
             <Cpu className="h-3 w-3" />
@@ -446,88 +409,3 @@ function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
   );
 }
 
-// ---------- 历史面板 ----------
-function HistoryPanel({ convs, curId, onSelect, onNew, onDelete, onClose }: {
-  convs: Conversation[]; curId: string;
-  onSelect: (id: string) => void; onNew: () => void; onDelete: (id: string) => void; onClose: () => void;
-}) {
-  const sorted = [...convs].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 20);
-  return (
-    <>
-      <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="shadow-pop absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border bg-card p-1.5">
-        <div className="flex items-center justify-between px-2 py-1.5">
-          <span className="text-[11px] font-medium text-muted-foreground">History</span>
-          <Button variant="ghost" size="sm" className="h-6 gap-1 text-[11px]" onClick={onNew}>
-            <Plus className="h-3 w-3" />New
-          </Button>
-        </div>
-        <div className="max-h-72 overflow-y-auto">
-          {sorted.map((c) => (
-            <div key={c.id}
-              className={cn('group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-2 text-xs hover:bg-accent/50',
-                c.id === curId && 'bg-primary/10 text-primary')}
-              onClick={() => onSelect(c.id)}>
-              <span className="min-w-0 flex-1 truncate font-medium">{c.title || 'New Chat'}</span>
-              <span className="text-[9px] text-muted-foreground/60">{relTime(c.updatedAt)}</span>
-              <button className="hidden text-muted-foreground/50 hover:text-destructive group-hover:block"
-                onClick={(e) => { e.stopPropagation(); onDelete(c.id); }}>
-                <Trash2 className="h-3 w-3" />
-              </button>
-            </div>
-          ))}
-          {!sorted.length && <div className="px-3 py-4 text-center text-xs text-muted-foreground">No history</div>}
-        </div>
-      </div>
-    </>
-  );
-}
-
-// ---------- 技能面板 ----------
-function SkillsPanel({ onActivate, onClose }: { onActivate: (name: string) => void; onClose: () => void }) {
-  const [query, setQuery] = useState('');
-  const skills: { id: string; name: string; description: string; category?: string }[] = (window as any).__xmSkills || [];
-  const filtered = query.trim()
-    ? skills.filter((s) => (s.name + s.description).toLowerCase().includes(query.toLowerCase()))
-    : skills;
-  const byCat: Record<string, typeof skills> = {};
-  for (const s of filtered) {
-    const c = s.category || 'General';
-    if (!byCat[c]) byCat[c] = [];
-    byCat[c].push(s);
-  }
-  return (
-    <>
-      <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="shadow-pop absolute left-0 top-full z-50 mt-1.5 w-80 rounded-xl border bg-card p-1.5">
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search skills..."
-          className="mb-1.5 w-full rounded-lg border bg-transparent px-3 py-2 text-xs outline-none focus:border-ring"
-          autoFocus
-        />
-        <div className="max-h-72 overflow-y-auto">
-          {Object.entries(byCat).map(([cat, list]) => (
-            <div key={cat}>
-              <div className="flex items-center gap-1.5 px-2 py-1.5 text-[10px] font-medium text-muted-foreground">
-                <Sparkles className="h-2.5 w-2.5" />{cat} ({list.length})
-              </div>
-              {list.map((s) => (
-                <button key={s.id}
-                  className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-accent/50"
-                  onClick={() => onActivate(s.name)}>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{s.name}</div>
-                    <div className="truncate text-[10px] text-muted-foreground">{s.description}</div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          ))}
-          {!filtered.length && <div className="px-3 py-4 text-center text-xs text-muted-foreground">No matches</div>}
-        </div>
-      </div>
-    </>
-  );
-}

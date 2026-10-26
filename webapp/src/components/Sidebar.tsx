@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn, relTime } from '@/lib/utils';
-import type { AgentInfo, Conversation, Skill } from '@/types';
+import type { Conversation, Skill } from '@/types';
 import {
-  ChevronDown, ChevronRight, FolderPlus, Plus, Search, Settings, Sparkles, Trash2,
+  ChevronDown, ChevronRight, FolderPlus, MessageSquare, Plus,
+  Search, Settings, Sparkles, Trash2, Zap,
 } from 'lucide-react';
 
 interface Props {
@@ -15,21 +15,23 @@ interface Props {
   folders: string[];
   skills: Skill[];
   activeSkills: string[];
-  agents: AgentInfo[];
   onSelect: (id: string) => void;
   onNew: () => void;
   onNewFolder: () => void;
   onMove: (id: string, folder: string) => void;
   onDelete: (id: string) => void;
   onActivateSkill: (name: string) => void;
-  onRefreshAgents: () => void;
   onOpenSettings: () => void;
 }
 
+const COLLAPSED_KEY = 'xm.collapsedFolders';
+
 export default function Sidebar(p: Props) {
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const [catCollapsed, setCatCollapsed] = useState<Record<string, boolean>>({});
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem(COLLAPSED_KEY) || '{}'); } catch { return {}; }
+  });
   const [skillQuery, setSkillQuery] = useState('');
+  const [tab, setTab] = useState<'chats' | 'skills'>('chats');
 
   const sorted = useMemo(() => [...p.convs].sort((a, b) => b.updatedAt - a.updatedAt), [p.convs]);
   const groups = useMemo(() => {
@@ -50,160 +52,214 @@ export default function Sidebar(p: Props) {
   const filteredSkills = useMemo(() => {
     const q = skillQuery.trim().toLowerCase();
     if (!q) return p.skills;
-    return p.skills.filter((s) =>
-      (s.name + (s.zhName || '') + s.description).toLowerCase().includes(q),
-    );
+    return p.skills.filter((s) => (s.name + (s.zhName || '') + s.description).toLowerCase().includes(q));
   }, [p.skills, skillQuery]);
 
-  const skillsByCategory = useMemo(() => {
+  const skillsByCat = useMemo(() => {
     const g: Record<string, Skill[]> = {};
-    for (const s of p.skills) {
-      const cat = s.category || '未分类';
-      if (!g[cat]) g[cat] = [];
-      g[cat].push(s);
+    for (const s of filteredSkills) {
+      const c = s.category || 'General';
+      if (!g[c]) g[c] = [];
+      g[c].push(s);
     }
     return g;
-  }, [p.skills]);
+  }, [filteredSkills]);
 
+  function toggleCollapse(f: string) {
+    setCollapsed((m) => {
+      const next = { ...m, [f]: !m[f] };
+      try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify(next)); } catch { /* */ }
+      return next;
+    });
+  }
 
   return (
-    <aside className="flex w-72 flex-col border-r bg-muted/30">
-      {/* 品牌 */}
-      <div className="flex items-center gap-2.5 px-4 py-3.5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold">鸣</div>
-        <div className="leading-tight">
-          <div className="text-sm font-semibold">小鸣AI启动器</div>
-          <div className="text-[11px] text-muted-foreground">一键装好你的 AI 军团</div>
+    <aside className="flex w-[260px] shrink-0 flex-col border-r bg-muted/20">
+      {/* Header */}
+      <div className="flex items-center gap-2.5 px-3.5 py-3">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70 shadow-sm">
+          <Zap className="h-4 w-4 text-primary-foreground" />
         </div>
-        <Button variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={p.onOpenSettings} title="设置">
-          <Settings className="h-4 w-4" />
+        <div className="leading-tight">
+          <div className="text-[13px] font-semibold tracking-tight">Xiaoming</div>
+          <div className="text-[10px] text-muted-foreground">AI Launcher</div>
+        </div>
+        <Button variant="ghost" size="icon" className="ml-auto h-7 w-7" onClick={p.onOpenSettings} title="Settings">
+          <Settings className="h-3.5 w-3.5" />
         </Button>
       </div>
 
-      <ScrollArea className="flex-1">
-        {/* 对话区 */}
-        <section className="px-2">
-          <div className="flex items-center px-2 py-1.5 text-xs text-muted-foreground">
-            对话
-            <Button variant="ghost" size="icon" className="ml-auto h-6 w-6" onClick={() => p.onNew()} title="新对话"><Plus className="h-3.5 w-3.5" /></Button>
-            <Button variant="ghost" size="icon" className="h-6 w-6" onClick={p.onNewFolder} title="新建文件夹"><FolderPlus className="h-3.5 w-3.5" /></Button>
-          </div>
-          {/* 未分类 */}
-          {(groups.get('') || []).map((c) => (
-            <ConvItem key={c.id} c={c} active={c.id === p.curId} {...p} />
-          ))}
-          {folderNames.map((f) => (
-            <div key={f}>
-              <button
-                className="flex w-full items-center gap-1 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
-                onClick={() => setCollapsed((m) => ({ ...m, [f]: !m[f] }))}
-              >
-                {collapsed[f] ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                {f}
-                <span className="ml-auto opacity-60">{(groups.get(f) || []).length}</span>
-              </button>
-              {!collapsed[f] && (groups.get(f) || []).map((c) => <ConvItem key={c.id} c={c} active={c.id === p.curId} {...p} />)}
-            </div>
-          ))}
-        </section>
+      {/* Tab Switch */}
+      <div className="mx-3 mb-2 flex rounded-lg bg-muted p-0.5">
+        <button
+          className={cn('flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-all',
+            tab === 'chats' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground')}
+          onClick={() => setTab('chats')}
+        >
+          <MessageSquare className="h-3 w-3" />Chats
+        </button>
+        <button
+          className={cn('flex h-7 flex-1 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-all',
+            tab === 'skills' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground')}
+          onClick={() => setTab('skills')}
+        >
+          <Sparkles className="h-3 w-3" />Skills
+        </button>
+      </div>
 
-        {/* 技能区：分类分组 */}
-        <section className="mt-3 px-2 pb-6">
-          <div className="flex items-center px-2 py-1.5 text-xs text-muted-foreground">
-            技能
-            <Badge variant="secondary" className="ml-1.5 px-1.5 py-0 text-[9px]">{p.skills.length}</Badge>
-          </div>
-          <div className="relative px-1 pb-2">
-            <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input value={skillQuery} onChange={(e) => setSkillQuery(e.target.value)} placeholder="搜索技能" className="h-7 pl-8 text-xs" />
-          </div>
-          {/* 搜索时平铺，否则按分类折叠 */}
-          {skillQuery.trim() ? (
-            <div className="space-y-0.5 px-1">
-              {filteredSkills.map((s) => (
-                <SkillItem key={s.id} s={s} active={p.activeSkills.includes(s.name)} onActivate={p.onActivateSkill} />
-              ))}
-            </div>
-          ) : (
-            Object.entries(skillsByCategory).map(([cat, list]) => (
-              <div key={cat}>
-                <button
-                  className="flex w-full items-center gap-1 px-2 py-1 text-[11px] text-muted-foreground hover:text-foreground"
-                  onClick={() => setCatCollapsed((m) => ({ ...m, [cat]: !m[cat] }))}
-                >
-                  {catCollapsed[cat] ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                  {cat}
-                  <span className="ml-auto opacity-60">{list.length}</span>
-                </button>
-                {!catCollapsed[cat] && (
-                  <div className="space-y-0.5 px-1">
-                    {list.map((s) => (
-                      <SkillItem key={s.id} s={s} active={p.activeSkills.includes(s.name)} onActivate={p.onActivateSkill} />
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))
-          )}
-        </section>
-      </ScrollArea>
+      {tab === 'chats' ? (
+        <ChatsTab groups={groups} folderNames={folderNames} collapsed={collapsed} toggleCollapse={toggleCollapse} p={p} />
+      ) : (
+        <SkillsTab
+          skills={filteredSkills}
+          skillsByCat={skillsByCat}
+          skillQuery={skillQuery}
+          setSkillQuery={setSkillQuery}
+          activeSkills={p.activeSkills}
+          onActivate={p.onActivateSkill}
+        />
+      )}
     </aside>
   );
 }
 
-function SkillItem({ s, active, onActivate }: { s: Skill; active: boolean; onActivate: (n: string) => void }) {
+function ChatsTab({ groups, folderNames, collapsed, toggleCollapse, p }: {
+  groups: Map<string, Conversation[]>;
+  folderNames: string[];
+  collapsed: Record<string, boolean>;
+  toggleCollapse: (f: string) => void;
+  p: Props;
+}) {
+  const recent = groups.get('') || [];
   return (
-    <button
-      onClick={() => onActivate(s.name)}
-      title={s.whenToUse || s.description}
-      className={cn(
-        'flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-accent/50',
-        active && 'bg-primary/15 ring-1 ring-primary/40',
-      )}
-    >
-      <Sparkles className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
-      <span className='min-w-0 flex-1'>
-        <span className='block truncate text-xs font-medium'>{s.zhName || s.name}</span>
-        <span className='block truncate text-[10px] text-muted-foreground'>{s.description}</span>
-      </span>
-    </button>
+    <>
+      <div className="px-3 pb-2">
+        <Button onClick={p.onNew} className="h-9 w-full justify-start gap-2 rounded-xl text-[13px]" variant="outline">
+          <Plus className="h-4 w-4" />New Chat
+        </Button>
+      </div>
+      <ScrollArea className="flex-1 px-2 pb-4">
+        {recent.length > 0 && <ConvGroup label="Recent" conversations={recent} p={p} />}
+        {folderNames.map((f) => (
+          <div key={f} className="mt-1">
+            <button
+              className="group flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:bg-accent/50 hover:text-foreground"
+              onClick={() => toggleCollapse(f)}
+            >
+              {collapsed[f] ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              <span className="truncate">{f}</span>
+              <span className="ml-auto text-[9px] tabular-nums opacity-50">{(groups.get(f) || []).length}</span>
+            </button>
+            {!collapsed[f] && (
+              <div className="ml-2 border-l border-border/50 pl-1">
+                {(groups.get(f) || []).map((c) => <ConvItem key={c.id} c={c} p={p} />)}
+              </div>
+            )}
+          </div>
+        ))}
+        <button
+          className="mt-2 flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] text-muted-foreground/60 hover:bg-accent/40 hover:text-muted-foreground"
+          onClick={p.onNewFolder}
+        >
+          <FolderPlus className="h-3 w-3" />New Folder
+        </button>
+      </ScrollArea>
+    </>
   );
 }
-function ConvItem({ c, active, onMove, onDelete, onSelect }: Props & { c: Conversation; active: boolean }) {
+
+function ConvGroup({ label, conversations, p }: { label: string; conversations: Conversation[]; p: Props }) {
+  return (
+    <div className="mb-1">
+      <div className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground/50">{label}</div>
+      {conversations.map((c) => <ConvItem key={c.id} c={c} p={p} />)}
+    </div>
+  );
+}
+
+function ConvItem({ c, p }: { c: Conversation; p: Props }) {
   return (
     <div
-      onClick={() => onSelect(c.id)}
       className={cn(
-        'group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-xs hover:bg-accent/50',
-        active && 'bg-accent text-accent-foreground',
+        'group flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-[7px] text-xs transition-colors hover:bg-accent/50',
+        c.id === p.curId && 'bg-primary/10 text-primary hover:bg-primary/15',
       )}
+      onClick={() => p.onSelect(c.id)}
     >
-      <span className="min-w-0 flex-1 truncate">{c.title || '新对话'}</span>
-      <span className="text-[10px] text-muted-foreground opacity-0 group-hover:opacity-0" style={{ opacity: undefined }}>{relTime(c.updatedAt)}</span>
-      <span className="hidden gap-1 group-hover:flex">
-        <button
-          className="text-muted-foreground hover:text-foreground"
-          title="移动到文件夹"
+      <MessageSquare className={cn('h-3 w-3 shrink-0', c.id === p.curId ? 'text-primary' : 'text-muted-foreground/50')} />
+      <span className="min-w-0 flex-1 truncate font-medium">{c.title || 'Untitled'}</span>
+      <span className="shrink-0 text-[9px] tabular-nums text-muted-foreground/50 group-hover:hidden">{relTime(c.updatedAt)}</span>
+      <div className="hidden shrink-0 gap-0.5 group-hover:flex">
+        <button className="p-0.5 text-muted-foreground/50 hover:text-foreground" title="Move"
           onClick={(e) => {
             e.stopPropagation();
-            const f = prompt('移动到文件夹（留空=未分类）', c.folder || '');
-            if (f !== null) onMove(c.id, f.trim());
-          }}
-        >
+            const f = prompt('Move to folder (empty = none)', c.folder || '');
+            if (f !== null) p.onMove(c.id, f.trim());
+          }}>
           <FolderPlus className="h-3 w-3" />
         </button>
-        <button
-          className="text-muted-foreground hover:text-destructive"
-          title="删除对话"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(c.id);
-          }}
-        >
+        <button className="p-0.5 text-muted-foreground/50 hover:text-destructive" title="Delete"
+          onClick={(e) => { e.stopPropagation(); p.onDelete(c.id); }}>
           <Trash2 className="h-3 w-3" />
         </button>
-      </span>
-      <span className="text-[10px] text-muted-foreground group-hover:hidden">{relTime(c.updatedAt)}</span>
+      </div>
     </div>
+  );
+}
+
+function SkillsTab({ skills, skillsByCat, skillQuery, setSkillQuery, activeSkills, onActivate }: {
+  skills: Skill[];
+  skillsByCat: Record<string, Skill[]>;
+  skillQuery: string;
+  setSkillQuery: (v: string) => void;
+  activeSkills: string[];
+  onActivate: (name: string) => void;
+}) {
+  const [catCollapsed, setCatCollapsed] = useState<Record<string, boolean>>({});
+  return (
+    <>
+      <div className="px-3 pb-2">
+        <div className="relative">
+          <Search className="absolute left-2.5 top-1/2 h-3 w-3 -translate-y-1/2 text-muted-foreground/50" />
+          <Input value={skillQuery} onChange={(e) => setSkillQuery(e.target.value)}
+            placeholder="Search skills" className="h-8 rounded-lg pl-7 text-xs" />
+        </div>
+      </div>
+      <ScrollArea className="flex-1 px-2 pb-4">
+        {Object.entries(skillsByCat).map(([cat, list]) => (
+          <div key={cat} className="mb-1">
+            <button
+              className="flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:bg-accent/50"
+              onClick={() => setCatCollapsed((m) => ({ ...m, [cat]: !m[cat] }))}
+            >
+              {catCollapsed[cat] ? <ChevronRight className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+              {cat}
+              <span className="ml-auto text-[9px] tabular-nums opacity-50">{list.length}</span>
+            </button>
+            {!catCollapsed[cat] && (
+              <div className="ml-1">
+                {list.map((s) => {
+                  const active = activeSkills.includes(s.name);
+                  return (
+                    <button key={s.id} onClick={() => onActivate(s.name)} title={s.whenToUse || s.description}
+                      className={cn(
+                        'flex w-full items-start gap-2 rounded-lg px-2.5 py-[7px] text-left text-xs transition-colors hover:bg-accent/50',
+                        active && 'bg-primary/10 text-primary hover:bg-primary/15',
+                      )}>
+                      <Sparkles className={cn('mt-0.5 h-3 w-3 shrink-0', active ? 'text-primary' : 'text-muted-foreground/40')} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{s.zhName || s.name}</span>
+                        <span className="block truncate text-[10px] text-muted-foreground/60">{s.description}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        ))}
+        {!skills.length && <div className="py-6 text-center text-xs text-muted-foreground">No skills found</div>}
+      </ScrollArea>
+    </>
   );
 }
