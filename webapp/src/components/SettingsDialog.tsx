@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { api } from '@/lib/api';
+import { FLAVOR } from '@/flavor';
 import { cn } from '@/lib/utils';
 import type { AppConfig, AgentInfo } from '@/types';
 import {
@@ -206,7 +207,7 @@ function AgentsSection() {
   const [installLog, setInstallLog] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    api.listAgents().then((l: AgentInfo[]) => setAgents(l || [])).catch(() => {});
+    api.listAgents().then((l: AgentInfo[]) => setAgents([...(l || [])].sort((a, b) => (a.id === FLAVOR.id ? -1 : b.id === FLAVOR.id ? 1 : 0)))).catch(() => {});
   }, []);
 
   async function install(id: string) {

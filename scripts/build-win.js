@@ -69,7 +69,7 @@ const readme = path.join(DIST, '使用说明.txt');
 fs.writeFileSync(
   readme,
   [
-    `小鸣AI启动器 v${version}（Windows 便携版）`,
+    `${BASE_NAME} v${version}（Windows 便携版）`,
     '作者 冯麒鸣 · 微信 Aigc1668888 · 欢迎商务合作',
     '',
     '【安装】无需安装：解压到任意目录，双击「' + EXE_NAME + '」即可。',
