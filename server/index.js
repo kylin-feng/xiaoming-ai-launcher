@@ -130,6 +130,8 @@ const HANDLERS = {
   'employees:presets': () => employees.EMPLOYEE_PRESETS,
   'employees:save': (input) => employees.saveEmployee(input || {}),
   'employees:delete': (id) => employees.deleteEmployee(id),
+  // 独立版本的运行时中心信息
+  'runtime:info': () => require('./lib/runtime-info.js').runtimeInfo(),
   'memory:get': () => memoryApi.loadMemory(),
   'memory:append': (line) => {
     memoryApi.appendMemory(line);

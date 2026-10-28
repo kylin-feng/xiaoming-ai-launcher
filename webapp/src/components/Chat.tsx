@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { renderMarkdown, api } from '@/lib/api';
 import { FLAVOR } from '@/flavor';
+import RuntimeHub from '@/components/RuntimeHub';
 import { cn } from '@/lib/utils';
 import type { AppConfig, Conversation, StepInfo } from '@/types';
 import {
@@ -385,6 +386,8 @@ function EmptyState({ onPick, needsKey, onOpenSettings }: { onPick: (t: string) 
           ⚡ 还没配置模型 API Key，点这里去设置（1 分钟搞定，配好即可对话）
         </button>
       )}
+      {/* 独立版本：运行时中心（聚合版 all 不渲染） */}
+      <RuntimeHub onPick={onPick} />
       {/* Seedream 生成的主视觉（AI工作站设计参考包 · 极光玻璃风格） */}
       <img src="/img/ui-welcome-hero.jpeg" alt="" className="glass mb-4 max-w-[380px] rounded-2xl opacity-95" />
       <div className="text-2xl font-bold tracking-tight"><span className="aurora-text">{FLAVOR.brand}</span></div>
