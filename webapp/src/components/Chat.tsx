@@ -143,6 +143,11 @@ export default function Chat(p: Props) {
           </span>
         )}
         <div className="ml-auto flex items-center gap-1.5">
+          {FLAVOR.id === 'pi' && (
+            <Badge variant="secondary" className="gap-1 text-[10px] font-normal" title="聊天直驱 pi RPC；42 工具已经 codeming-mcp 注入 pi">
+              🥧 pi RPC · 42 工具已接
+            </Badge>
+          )}
           <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
             <Cpu className="h-3 w-3" />
             {p.config.model?.split('-').slice(0, 2).join('-') || '未配置'}

@@ -5,6 +5,7 @@ import Sidebar from '@/components/Sidebar';
 import Chat from '@/components/Chat';
 import SettingsDialog from '@/components/SettingsDialog';
 import MultiAgentChat from '@/components/MultiAgentChat';
+import DshShell from '@/components/DshShell';
 import { FLAVOR } from '@/flavor';
 
 const CONVS_KEY = 'xm.conversations';
@@ -153,7 +154,10 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
-      {view === 'multi' ? (
+      {/* dsh 版：以 dsh 自己的 Web UI 为主体，本应用为管理壳 */}
+      {FLAVOR.id === 'dsh' ? (
+        <DshShell />
+      ) : view === 'multi' ? (
         <MultiAgentChat onBack={() => setView('chat')} />
       ) : (
         <>

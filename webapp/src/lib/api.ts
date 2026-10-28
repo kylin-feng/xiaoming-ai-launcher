@@ -70,7 +70,10 @@ export async function streamChat(
   signal?: AbortSignal,
   employeeId?: string,
 ) {
-  const res = await fetch('/api/chat', {
+  // pi 版：聊天直驱 pi RPC（pi 自身无 UI，本应用就是它的 UI）
+  const { FLAVOR } = await import('@/flavor');
+  const endpoint = FLAVOR.id === 'pi' ? '/api/pi-chat' : '/api/chat';
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ messages, employeeId }),
