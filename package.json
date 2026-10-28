@@ -1,7 +1,7 @@
 {
-  "name": "codeming",
+  "name": "codeming-dsh",
   "version": "0.1.0",
-  "description": "Skill酒馆 - 专注 Skill 的分享与执行",
+  "description": "小鸣AI启动器 · DeepSeek Harness版（独立分支版本）",
   "author": "Skill酒馆",
   "license": "MIT",
   "scripts": {
