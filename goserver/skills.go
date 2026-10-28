@@ -94,6 +94,9 @@ func scanBundled() []Skill {
 		if !e.IsDir() {
 			continue
 		}
+		if !flavorSkillAllowed(e.Name()) { // 独立版本：裁掉其他运行时的 agent-* 技能
+			continue
+		}
 		b, err := os.ReadFile(filepath.Join(dir, e.Name(), "SKILL.md"))
 		if err != nil {
 			continue
@@ -123,6 +126,9 @@ func parseBundledSkill(id, md string) []Skill {
 func scanBundledEmbedded() []Skill {
 	var out []Skill
 	for _, name := range embeddedList("skills") {
+		if !flavorSkillAllowed(name) { // 独立版本：裁掉其他运行时的 agent-* 技能
+			continue
+		}
 		b, ok := embeddedRead("skills/" + name + "/SKILL.md")
 		if !ok {
 			continue

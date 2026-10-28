@@ -117,7 +117,13 @@ const ALL_ENTRIES = [...AGENTS, ...APPS];
 
 function findEntry(id) {
   const key = String(id || '').trim().toLowerCase();
-  return ALL_ENTRIES.find((a) => a.id === key || a.id === key.replace(/\s+/g, '')) || null;
+  const hit = ALL_ENTRIES.find((a) => a.id === key || a.id === key.replace(/\s+/g, '')) || null;
+  // 独立版本隔离：CLI agent 只允许本版本运行时（GUI 应用白名单不受影响）
+  if (hit && hit.kind === 'agent') {
+    const { runtimeAllowed } = require('../core/flavor.js');
+    if (!runtimeAllowed(hit.id)) return null;
+  }
+  return hit;
 }
 
 // where/which 探测命令是否在 PATH（execFileSync 注入可测）
@@ -174,12 +180,15 @@ function detectEntry(entry, opts = {}) {
   return { available: false, path: null };
 }
 
-// 列出全部注册条目 + 可用性
+// 列出全部注册条目 + 可用性（独立版本只列本运行时的 CLI agent）
 function listLocalApps(opts = {}) {
-  return ALL_ENTRIES.map((e) => {
-    const d = detectEntry(e, opts);
-    return { id: e.id, zh: e.zh, kind: e.kind, available: d.available, path: d.path };
-  });
+  const { runtimeAllowed } = require('../core/flavor.js');
+  return ALL_ENTRIES
+    .filter((e) => e.kind !== 'agent' || runtimeAllowed(e.id))
+    .map((e) => {
+      const d = detectEntry(e, opts);
+      return { id: e.id, zh: e.zh, kind: e.kind, available: d.available, path: d.path };
+    });
 }
 
 // Windows shell 执行时的参数拼装：args 数组直接传会被空格拆散（prompt 含空格即碎），

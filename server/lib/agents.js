@@ -140,8 +140,9 @@ function launchAgent(id) {
 }
 
 async function listAgents() {
+  const { runtimeAllowed } = require('../core/flavor.js');
   const results = await Promise.all(
-    AGENT_REGISTRY.map(async (a) => {
+    AGENT_REGISTRY.filter((a) => runtimeAllowed(a.id)).map(async (a) => {
       let version = null;
       try {
         version = await runDetect(a.bin, a.versionArgs);

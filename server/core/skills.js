@@ -15,6 +15,7 @@ let skillsLoading = null;
 
 function loadBundledSkills() {
   const dir = BUNDLED_SKILLS_DIR();
+  const { skillAllowed } = require('./flavor.js');
   const out = [];
   let entries = [];
   try {
@@ -25,6 +26,7 @@ function loadBundledSkills() {
   }
   for (const ent of entries) {
     if (!ent.isDirectory()) continue;
+    if (!skillAllowed(ent.name)) continue; // 独立版本：裁掉其他运行时的 agent-* 技能
     let md;
     try {
       md = fs.readFileSync(path.join(dir, ent.name, 'SKILL.md'), 'utf8');

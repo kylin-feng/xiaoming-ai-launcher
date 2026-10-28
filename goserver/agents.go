@@ -113,6 +113,9 @@ func probeTCPPort(port int) bool {
 func agentsList() []map[string]any {
 	out := []map[string]any{}
 	for _, a := range agentRegistry {
+		if !flavorRuntimeAllowed(a.ID) { // 独立版本：只列本运行时
+			continue
+		}
 		version, installed := agentRunDetect(a)
 		svcUp := false
 		if installed && a.Service != nil {

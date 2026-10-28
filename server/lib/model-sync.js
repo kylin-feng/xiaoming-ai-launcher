@@ -147,13 +147,15 @@ function syncModelConfig(cfgInput) {
     return { ok: false, error: '请先在设置里配好 baseURL/apiKey/模型再同步' };
   }
   const fam = detectFamily(cfg.baseURL, cfg.model);
+  const { FLAVOR, IS_ALL } = require('../core/flavor.js');
+  const skip = (id) => ({ ok: false, detail: '非本版本焦点（' + FLAVOR + ' 版），已跳过' });
   return {
     ok: true,
     family: fam.id,
-    pi: syncPi(cfg, fam, cfg.model),
-    hermes: syncHermes(cfg, fam, cfg.model),
-    dsh: syncDsh(cfg, fam, cfg.model),
-    openclaw: syncOpenclaw(cfg, fam, cfg.model),
+    pi: IS_ALL || FLAVOR === 'pi' ? syncPi(cfg, fam, cfg.model) : skip('pi'),
+    hermes: IS_ALL || FLAVOR === 'hermes' ? syncHermes(cfg, fam, cfg.model) : skip('hermes'),
+    dsh: IS_ALL || FLAVOR === 'dsh' ? syncDsh(cfg, fam, cfg.model) : skip('dsh'),
+    openclaw: IS_ALL || FLAVOR === 'openclaw' ? syncOpenclaw(cfg, fam, cfg.model) : skip('openclaw'),
   };
 }
 

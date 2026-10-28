@@ -55,7 +55,7 @@ copyInto('prompts', 'prompts');
 console.log('[2/3] go build …');
 fs.mkdirSync(DIST, { recursive: true });
 const exeOut = path.join(DIST, EXE_NAME);
-const build = spawnSync('go', ['build', '-ldflags', `-s -w -X main.Version=v${version}`, '-o', exeOut, '.'], {
+const build = spawnSync('go', ['build', '-ldflags', `-s -w -X main.Version=v${version} -X main.FlavorFilter=${flavor}`, '-o', exeOut, '.'], {
   cwd: path.join(ROOT, 'goserver'),
   stdio: 'inherit',
 });

@@ -20,6 +20,28 @@ import (
 // Version 由发布构建注入：go build -ldflags "-X main.Version=v0.0.2"
 var Version = "dev"
 
+// FlavorFilter 由聚合版构建注入（dsh/pi/hermes/openclaw；空=all）：
+// 与 BuildFlavor（迷你启动器模式开关）互不相干。
+var FlavorFilter = ""
+
+// flavorRuntimeAllowed：独立版本只放行本运行时（agent 注册表过滤）
+func flavorRuntimeAllowed(id string) bool {
+	return FlavorFilter == "" || FlavorFilter == "all" || FlavorFilter == id
+}
+
+// flavorSkillAllowed：独立版本裁掉其他运行时的 agent-* 技能
+func flavorSkillAllowed(dirName string) bool {
+	if FlavorFilter == "" || FlavorFilter == "all" {
+		return true
+	}
+	for _, rt := range []string{"pi", "dsh", "hermes", "openclaw"} {
+		if dirName == "agent-"+rt {
+			return rt == FlavorFilter
+		}
+	}
+	return true
+}
+
 var (
 	ROOT      string // 项目根（goserver/..）；便携模式 = exe 所在目录
 	USER_DATA string // 与 Node 版共享的数据目录
