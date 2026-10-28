@@ -70,13 +70,24 @@ export async function streamChat(
   signal?: AbortSignal,
   employeeId?: string,
 ) {
-  // pi 版：聊天直驱 pi RPC（pi 自身无 UI，本应用就是它的 UI）
   const { FLAVOR } = await import('@/flavor');
-  const endpoint = FLAVOR.id === 'pi' ? '/api/pi-chat' : '/api/chat';
-  const res = await fetch(endpoint, {
+  // pi 版：聊天直驱 pi RPC（pi 自身无 UI，本应用就是它的 UI）
+  if (FLAVOR.id === 'pi') return streamFetch('/api/pi-chat', { messages, employeeId }, onEvent, signal);
+  // hermes 版：直驱 hermes -z（经 multi-chat 单 agent 通道，历史压缩进 prompt）
+  if (FLAVOR.id === 'hermes') return streamHermes(messages, onEvent, signal);
+  return streamFetch('/api/chat', { messages, employeeId }, onEvent, signal);
+}
+
+async function streamFetch(
+  url: string,
+  body: unknown,
+  onEvent: (e: ChatEvent) => void,
+  signal?: AbortSignal,
+) {
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ messages, employeeId }),
+    body: JSON.stringify(body),
     signal,
   });
   const reader = res.body!.getReader();
@@ -97,6 +108,24 @@ export async function streamChat(
       }
     }
   }
+}
+
+// hermes 版适配：hermes -z 单发无会话态，把近期历史压缩进 prompt 直驱；
+// multi-chat 事件映射为聊天事件（chunk/done/error），对话流 UI 无感复用。
+async function streamHermes(
+  messages: { role: string; content: string }[],
+  onEvent: (e: ChatEvent) => void,
+  signal?: AbortSignal,
+) {
+  const hist = messages.slice(-6, -1).map((m) => (m.role === 'user' ? '用户' : '助手') + '：' + m.content.slice(0, 300)).join('\n');
+  const last = messages[messages.length - 1];
+  const prompt = (messages.length > 1 ? '【对话上下文】\n' + hist + '\n\n【回答当前问题】\n' : '') + (last ? last.content : '');
+  let sawChunk = false;
+  await streamMultiChat(['hermes'], prompt, (ev) => {
+    if (ev.type === 'chunk' && ev.text) { sawChunk = true; onEvent({ type: 'chunk', text: ev.text }); }
+    else if (ev.type === 'done' && ev.ok === false && !sawChunk) onEvent({ type: 'error', message: ev.error || 'hermes 执行失败（检查其模型配置/Key 权限）' });
+    else if (ev.type === 'all-done') onEvent({ type: 'done' });
+  }, signal);
 }
 
 export function stopChat() {
