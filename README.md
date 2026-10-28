@@ -51,3 +51,5 @@ npm run dist:win   # → dist/小鸣AI启动器-DeepSeek版-v*.zip（双击exe�
 
 - dsh 默认模型切换藏于其 profile 内部机制，外部仅能注册 provider
   （换有效 DEEPSEEK_API_KEY 即可用其默认链路）
+
+> 🎨 可视化架构图：[../架构图.html](../架构图.html)（skill 生成，含家族关系/三层架构/四版对比）
