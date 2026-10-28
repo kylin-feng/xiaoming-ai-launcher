@@ -9,13 +9,19 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
+	"time"
 )
 
+// Version 由发布构建注入：go build -ldflags "-X main.Version=v0.0.2"
+var Version = "dev"
+
 var (
-	ROOT      string // 项目根（goserver/..）
+	ROOT      string // 项目根（goserver/..）；便携模式 = exe 所在目录
 	USER_DATA string // 与 Node 版共享的数据目录
 	PORT      = envOr("PORT", "5288")
 	HOST      = envOr("HOST", "127.0.0.1")
@@ -50,6 +56,17 @@ func init() {
 		USER_DATA = filepath.Join(home, ".codeming")
 		if _, err := os.Stat(filepath.Join(home, "AppData", "Roaming", "codeming")); err == nil {
 			USER_DATA = filepath.Join(home, "AppData", "Roaming", "codeming")
+		}
+	}
+	// 便携模式：exe 单独分发（无仓库目录结构）时，ROOT 落在 exe 所在目录，
+	// outputs/ 等运行时产出跟着 exe 走；前端/技能走内嵌资源。
+	if _, e1 := os.Stat(filepath.Join(ROOT, "skills")); e1 != nil {
+		if _, e2 := os.Stat(filepath.Join(ROOT, "web")); e2 != nil {
+			if _, e3 := os.Stat(filepath.Join(ROOT, "web-react")); e3 != nil {
+				if exeDir := filepath.Dir(exe); exeDir != "" && exeDir != "." {
+					ROOT = exeDir
+				}
+			}
 		}
 	}
 }
@@ -110,7 +127,8 @@ func (s sseWriter) send(v any) {
 var mimeTypes = map[string]string{
 	".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
 	".css": "text/css; charset=utf-8", ".json": "application/json",
-	".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp",
+	".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+	".gif": "image/gif", ".webp": "image/webp", ".mp4": "video/mp4", ".webm": "video/webm",
 	".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2",
 }
 
@@ -126,13 +144,29 @@ func webDir() string {
 }
 
 func serveStatic(w http.ResponseWriter, rel string) {
-	abs := filepath.Join(webDir(), filepath.FromSlash(rel))
+	serveStaticFrom(w, webDir(), rel)
+}
+
+// serveStaticFrom：从指定根目录托管静态文件（web 前端 / outputs 产出共用）。
+// 磁盘未命中且属于前端资源时，落回内嵌 web-react（单 exe 发布模式）。
+func serveStaticFrom(w http.ResponseWriter, base, rel string) {
+	abs := filepath.Join(base, filepath.FromSlash(rel))
 	data, err := os.ReadFile(abs)
 	if err != nil {
+		if base == webDir() {
+			if b, ok := embeddedRead("web-react/" + rel); ok {
+				serveBytes(w, rel, b)
+				return
+			}
+		}
 		writeJSON(w, 404, map[string]string{"error": "not found"})
 		return
 	}
-	mt := mimeTypes[strings.ToLower(filepath.Ext(abs))]
+	serveBytes(w, rel, data)
+}
+
+func serveBytes(w http.ResponseWriter, rel string, data []byte) {
+	mt := mimeTypes[strings.ToLower(filepath.Ext(rel))]
 	if mt == "" {
 		mt = "application/octet-stream"
 	}
@@ -143,6 +177,10 @@ func serveStatic(w http.ResponseWriter, rel string) {
 
 // ---------- 入口 ----------
 func main() {
+	// 分体迷你启动器模式（-ldflags -X main.BuildFlavor=pi 等）：不做 Web 服务
+	if BuildFlavor != "" {
+		os.Exit(runLauncherMode())
+	}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -155,6 +193,16 @@ func main() {
 			apiRouter(w, r)
 			return
 		}
+		// 运行时产出（outputs/）静态托管：生成的图片/视频在聊天里内联展示
+		if strings.HasPrefix(p, "/outputs/") {
+			rel := strings.TrimPrefix(p, "/outputs/")
+			if rel != "" && !strings.Contains(filepath.Clean(rel), "..") {
+				serveStaticFrom(w, filepath.Join(ROOT, "outputs"), rel)
+			} else {
+				writeJSON(w, 404, map[string]string{"error": "not found"})
+			}
+			return
+		}
 		// web/ 下相对路径（防穿越）
 		clean := filepath.Clean(p)
 		if !strings.Contains(clean, "..") {
@@ -165,12 +213,35 @@ func main() {
 	})
 
 	addr := HOST + ":" + PORT
-	log.Printf("小鸣AI启动器 · Go 后端 http://%s  （web=%s data=%s）", addr, filepath.Join(ROOT, "web"), USER_DATA)
+	log.Printf("小鸣AI启动器 %s · Go 后端 http://%s  （web=%s data=%s）", Version, addr, filepath.Join(ROOT, "web"), USER_DATA)
+	log.Printf("作者 冯麒鸣 · 微信 Aigc1668888 · 欢迎商务合作")
 	_ = os.MkdirAll(USER_DATA, 0o755)
 	vaultInit()
 	kbInit()
 	skillsSeed()
+	// 一键启动：就绪后自动打开默认浏览器（CODEMING_NO_BROWSER=1 可关）
+	go func() {
+		time.Sleep(500 * time.Millisecond)
+		openBrowser("http://" + addr)
+	}()
 	log.Fatal(http.ListenAndServe(addr, mux))
+}
+
+// openBrowser：跨平台拉起默认浏览器（失败静默，服务不受影响）
+func openBrowser(url string) {
+	if os.Getenv("CODEMING_NO_BROWSER") == "1" {
+		return
+	}
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		cmd = exec.Command("cmd", "/c", "start", "", url)
+	case "darwin":
+		cmd = exec.Command("open", url)
+	default:
+		cmd = exec.Command("xdg-open", url)
+	}
+	_ = cmd.Start()
 }
 
 // ---------- API 路由 ----------

@@ -63,16 +63,17 @@ export interface ChatMessage {
   skills?: string[];
 }
 
-// 聊天流（SSE），abort 支持
+// 聊天流（SSE），abort 支持；employeeId 可选（数字员工模式）
 export async function streamChat(
   messages: { role: string; content: string }[],
   onEvent: (e: ChatEvent) => void,
   signal?: AbortSignal,
+  employeeId?: string,
 ) {
   const res = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, employeeId }),
     signal,
   });
   const reader = res.body!.getReader();
@@ -97,6 +98,60 @@ export async function streamChat(
 
 export function stopChat() {
   return fetch('/api/chat/stop', { method: 'POST' }).catch(() => {});
+}
+
+// 后端能力探测：不支持的能力前端隐藏入口（Go 便携版无多智能体/插件/员工路由）
+export interface Capabilities { multiChat?: boolean; plugins?: boolean; employees?: boolean; arch?: string }
+export async function getCapabilities(): Promise<Capabilities> {
+  try {
+    const res = await fetch('/api/capabilities');
+    if (!res.ok) return {};
+    return await res.json();
+  } catch {
+    return {};
+  }
+}
+
+// 多智能体同问（SSE）：start/chunk/done/all-done，事件带 agent 标识
+export interface MultiChatEvent {
+  type: 'start' | 'chunk' | 'done' | 'all-done';
+  agent?: string;
+  text?: string;
+  ok?: boolean;
+  ms?: number;
+  error?: string;
+}
+export async function streamMultiChat(
+  agents: string[],
+  prompt: string,
+  onEvent: (e: MultiChatEvent) => void,
+  signal?: AbortSignal,
+) {
+  const res = await fetch('/api/multi-chat', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ agents, prompt }),
+    signal,
+  });
+  if (!res.ok || !res.body) throw new Error('multi-chat 请求失败 HTTP ' + res.status);
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n');
+    buf = lines.pop()!;
+    for (const line of lines) {
+      if (!line.startsWith('data: ')) continue;
+      try {
+        onEvent(JSON.parse(line.slice(6)));
+      } catch {
+        /* ignore */
+      }
+    }
+  }
 }
 
 // 全局事件（技能更新/安装进度/删除确认）经 EventSource
@@ -133,6 +188,23 @@ export function connectEvents(handlers: {
 
 import { marked } from 'marked';
 marked.use({ gfm: true, breaks: true });
+
+// outputs 产物内联展示：聊天文本里出现的本地产出媒体文件（Windows 绝对路径 / 完整 URL / /outputs 相对路径）
+// 统一改写为可访问的 /outputs/... 并渲染成内联 <img>/<video>，避免聊天里只看到一个文件路径
+const MEDIA_EXT = 'png|jpe?g|gif|webp|bmp|svg|mp4|webm|mov';
+const IMG_EXT_RE = /\.(png|jpe?g|gif|webp|bmp|svg)$/i;
+// lookbehind 排除已处于链接/HTML 属性/URL 中段的路径（如 ![](...) 、 src="..." 、 :5188/outputs/...），避免二次包裹
+const DRIVE_PATH_RE = new RegExp(String.raw`(?<![(="'）A-Za-z])[A-Za-z]:[\\/](?:[^\s'"<>()[\]]*[\\/])?outputs[\\/]([\w\-./\\]+\.(?:${MEDIA_EXT}))`, 'gi');
+const FULL_URL_RE = new RegExp(String.raw`(?<![(="'）])https?://[^\s'"<>()[\]]*/outputs/([\w\-./]+\.(?:${MEDIA_EXT}))`, 'gi');
+const REL_URL_RE = new RegExp(String.raw`(?<![(="'）\w:./\\-])/outputs/([\w\-./]+\.(?:${MEDIA_EXT}))`, 'gi');
+
 export function renderMarkdown(text: string): string {
-  return marked.parse(text || '') as string;
+  const inlined = (text || '')
+    .replace(DRIVE_PATH_RE, (_m, rel: string) => '/outputs/' + rel.replace(/\\/g, '/'))
+    .replace(FULL_URL_RE, '/outputs/$1')
+    .replace(REL_URL_RE, (m, rel: string) =>
+      IMG_EXT_RE.test(m)
+        ? `![产出](/outputs/${rel})`
+        : `<video src="/outputs/${rel}" controls playsinline></video>`);
+  return marked.parse(inlined) as string;
 }

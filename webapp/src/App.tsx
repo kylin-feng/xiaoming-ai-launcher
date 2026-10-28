@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, connectEvents, streamChat, stopChat } from '@/lib/api';
+import { api, connectEvents, streamChat, stopChat, getCapabilities } from '@/lib/api';
 import type { AppConfig, Conversation, Skill } from '@/types';
 import Sidebar from '@/components/Sidebar';
 import Chat from '@/components/Chat';
 import SettingsDialog from '@/components/SettingsDialog';
+import MultiAgentChat from '@/components/MultiAgentChat';
+import { FLAVOR } from '@/flavor';
 
 const CONVS_KEY = 'xm.conversations';
 const CUR_KEY = 'xm.currentConv';
@@ -34,6 +36,9 @@ export default function App() {
   const [activeSkills, setActiveSkills] = useState<string[]>([]);
   const [config, setConfig] = useState<AppConfig>({});
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [view, setView] = useState<'chat' | 'multi'>('chat');
+  const [caps, setCaps] = useState<{ multiChat?: boolean; plugins?: boolean; employees?: boolean }>({});
+  const [employee, setEmployee] = useState<{ id: string; name: string; emoji: string } | null>(null);
   const [streaming, setStreaming] = useState(false);
   // 流式文本独立状态（绕过 patchCur 闭包问题）
   const [streamText, setStreamText] = useState('');
@@ -72,10 +77,11 @@ export default function App() {
 
     const history = [...cur.messages, { role: 'user', content: outgoing }].map((m) => ({ role: m.role, content: m.content }));
 
-    // 添加用户消息
+    // 添加用户消息（员工模式下给会话打员工标记）
     setConvs((prev) => prev.map((c) => c.id === convId ? {
       ...c,
-      title: c.messages.length === 0 ? text.slice(0, 18) : c.title,
+      title: c.messages.length === 0 ? (employee ? employee.emoji + ' ' : '') + text.slice(0, 18) : c.title,
+      employee: employee ? { id: employee.id, name: employee.name, emoji: employee.emoji } : c.employee,
       messages: [...c.messages, { role: 'user', content: text, skills: activeSkills.length ? [...activeSkills] : undefined }],
       updatedAt: Date.now(),
     } : c));
@@ -100,7 +106,7 @@ export default function App() {
           else steps.push(ev.step);
           setStreamSteps([...steps]);
         }
-      }, ctrl.signal);
+      }, ctrl.signal, employee?.id);
       // 流结束后，把完整回复写入对话
       setConvs((prev) => prev.map((c) => c.id === convId ? {
         ...c,
@@ -140,8 +146,17 @@ export default function App() {
     setStreamSteps([]);
   }
 
+  useEffect(() => {
+    document.title = FLAVOR.label;
+    getCapabilities().then(setCaps).catch(() => {});
+  }, []);
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background text-foreground">
+      {view === 'multi' ? (
+        <MultiAgentChat onBack={() => setView('chat')} />
+      ) : (
+        <>
       <Sidebar
         convs={convs}
         curId={cur.id}
@@ -155,6 +170,9 @@ export default function App() {
         onDelete={(id: string) => setConvs((p) => (p.length > 1 ? p.filter((c) => c.id !== id) : [newConv()]))}
         onActivateSkill={(name: string) => setActiveSkills((p) => (p.includes(name) ? p.filter((x) => x !== name) : [...p, name]))}
         onOpenSettings={() => setSettingsOpen(true)}
+        showPluginsTab={caps.plugins}
+        onSelectEmployee={(emp) => setEmployee(emp)}
+        showStaffTab={caps.employees}
       />
       <Chat
         conv={cur}
@@ -163,6 +181,8 @@ export default function App() {
         streamSteps={streamSteps}
         activeSkills={activeSkills}
         onRemoveSkill={(n: string) => setActiveSkills((p) => p.filter((x) => x !== n))}
+        activeEmployee={employee}
+        onClearEmployee={() => setEmployee(null)}
         onSend={send}
         onStop={stop}
         onClear={() => setConvs((prev) => prev.map((c) => c.id === curIdRef.current ? { ...c, messages: [], title: '新对话' } : c))}
@@ -170,6 +190,16 @@ export default function App() {
         onOpenSettings={() => setSettingsOpen(true)}
         config={config}
       />
+        </>
+      )}
+      {view === 'chat' && caps.multiChat && (
+        <button
+          onClick={() => setView('multi')}
+          className="glass fixed left-1/2 top-[56px] z-40 -translate-x-1/2 rounded-full px-3.5 py-1 text-[11px] text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+        >
+          🤖 多智能体同问
+        </button>
+      )}
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} config={config} onSaved={(c) => setConfig(c)} />
     </div>
   );

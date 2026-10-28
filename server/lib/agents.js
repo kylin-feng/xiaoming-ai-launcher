@@ -48,8 +48,8 @@ const AGENT_REGISTRY = [
       win: 'npm install -g @deepseek-ai/dsh',
       unix: 'npm install -g @deepseek-ai/dsh',
     },
-    note: 'TUI: dsh；Web UI: dsh web（3080 端口）',
-    launchTui: 'dsh',
+    note: '0.2.x 无 TUI profile（默认仅 acp/headless/sdk/sdk-minimal/web）；交互界面即 dsh web（3080 端口）',
+    launchTui: 'dsh web',
     service: { name: 'Web UI', port: 3080, url: 'http://127.0.0.1:3080' },
   },
   {
@@ -80,8 +80,8 @@ const AGENT_REGISTRY = [
       win: 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://openclaw.ai/install.ps1 | iex"',
       unix: 'curl -fsSL https://openclaw.ai/install.ps1 -o /tmp/oc-install.ps1 2>/dev/null || curl -fsSL https://openclaw.ai/install.sh | bash',
     },
-    note: '装完跑 openclaw 引导；Control UI 默认 http://127.0.0.1:18789',
-    launchTui: 'openclaw',
+    note: '启动=前台跑 gateway（Control UI 需要它）；Control UI 默认 http://127.0.0.1:18789，裸 openclaw 只打印帮助',
+    launchTui: 'openclaw gateway run',
     service: { name: 'Control UI', port: 18789, url: 'http://127.0.0.1:18789' },
   },
 ];
@@ -126,8 +126,9 @@ function launchAgent(id) {
   if (!agent || !agent.launchTui) return { ok: false, error: '该运行时没有可启动的 TUI' };
   try {
     if (IS_WIN) {
-      // start "标题" cmd /k 命令：开一个可见终端窗口并保持
-      spawn('cmd', ['/c', 'start', id, 'cmd', '/k', agent.launchTui], { windowsHide: false, detached: true, stdio: 'ignore' }).unref();
+      // start "标题" 命令：标题必须加引号，否则 start 把第一个词当命令执行，
+      // 导致运行时收到 "cmd /k ..." 等垃圾参数（曾致四个 TUI 全部启动报错）
+      spawn('cmd', ['/c', 'start', `"${id}"`, 'cmd', '/k', agent.launchTui], { windowsHide: false, detached: true, stdio: 'ignore' }).unref();
     } else {
       const terms = ['x-terminal-emulator', 'gnome-terminal', 'konsole', 'xterm'];
       spawn(terms[0], ['-e', agent.launchTui], { detached: true, stdio: 'ignore' }).unref();

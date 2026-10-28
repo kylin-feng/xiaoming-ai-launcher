@@ -5,12 +5,15 @@
   "author": "Skill酒馆",
   "license": "MIT",
   "scripts": {
-    "test": "node test/test-chat.js && node test/verify-steps.js && node test/verify-delete-confirm.js && node test/verify-recycle-bin.js && node test/verify-github-skills.js && node test/verify-skill-search.js && node test/verify-skill-activation.js && node test/verify-custom-skills.js && node test/verify-tools-x.js && node test/verify-skill-import.js && node test/verify-llm-retry.js && node test/verify-kb.js && node test/verify-vault.js && node test/verify-agents.js",
+    "test": "node test/test-chat.js && node test/verify-steps.js && node test/verify-delete-confirm.js && node test/verify-recycle-bin.js && node test/verify-github-skills.js && node test/verify-skill-search.js && node test/verify-skill-activation.js && node test/verify-custom-skills.js && node test/verify-tools-x.js && node test/verify-skill-import.js && node test/verify-llm-retry.js && node test/verify-kb.js && node test/verify-vault.js && node test/verify-agents.js && node test/verify-mcp-server.js",
     "mock": "node test/mock-llm.js",
     "pi": "pi --mode rpc --no-session",
     "serve": "node server/index.js",
     "serve-go": "go run ./goserver",
     "build-go": "go build -o goserver/xiaoming-server.exe ./goserver",
+    "dist:win": "npm run web:build && node scripts/build-win.js",
+    "dist:agents": "node scripts/build-agents.js",
+    "skills:sync": "node server/sync-skills.js",
     "web:dev": "npm --prefix webapp run dev",
     "web:build": "npm --prefix webapp run build"
   },

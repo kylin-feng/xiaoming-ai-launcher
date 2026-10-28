@@ -33,6 +33,17 @@ export default function SettingsDialog(p: Props) {
     p.onSaved(draft);
     p.onOpenChange(false);
   }
+  async function syncModels() {
+    setTestMsg('同步中…先保存当前配置');
+    await api.setConfig(draft);
+    p.onSaved(draft);
+    const r = await api.invoke('config:sync-models');
+    const parts = (['pi', 'hermes', 'dsh', 'openclaw'] as const).map((k) => {
+      const it = (r && r[k]) || { ok: false, detail: '未安装' };
+      return `${{ pi: 'Pi', hermes: 'Hermes', dsh: 'dsh', openclaw: '龙虾' }[k]}:${it.ok ? '✓' : '✗'}`;
+    });
+    setTestMsg(`模型配置下发：${parts.join(' ')}（详见各平台配置文件，已自动备份）`);
+  }
   async function test() {
     setTestMsg('测试中...');
     const r = await api.testConnection();
@@ -81,6 +92,7 @@ export default function SettingsDialog(p: Props) {
           </Field>
           <div className="flex items-center gap-2.5">
             <Button size="sm" variant="outline" onClick={test} className="h-7 text-xs">测试连接</Button>
+            <Button size="sm" variant="outline" onClick={syncModels} className="h-7 text-xs" title="把当前 Key/模型写入 pi/hermes/dsh/openclaw 的配置（原文件自动备份）">同步到各运行时</Button>
             {testMsg && <span className={cn('text-xs', testMsg.includes('成功') ? 'text-emerald-600' : 'text-muted-foreground')}>{testMsg}</span>}
           </div>
           <div className="flex items-center gap-2.5 rounded-lg border px-3 py-2 text-xs">

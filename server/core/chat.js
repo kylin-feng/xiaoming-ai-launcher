@@ -100,7 +100,9 @@ function safeSse(res, evt) {
 }
 
 async function handleChatStream(req, res, { pi = false } = {}) {
-  const messages = await readBody(req).then((b) => b.messages || []);
+  const body = await readBody(req);
+  const messages = body.messages || [];
+  const employeeId = body.employeeId ? String(body.employeeId) : '';
   if (busy) {
     sseInit(res);
     res.write('data: ' + JSON.stringify({ type: 'error', message: '上一个任务还在执行中' }) + '\n\n');
@@ -120,15 +122,28 @@ async function handleChatStream(req, res, { pi = false } = {}) {
   };
 
   try {
+    // 数字员工模式：人设注入 + 技能白名单 + 专属记忆（pi/local 双模式生效）
+    let empContext = null;
+    if (employeeId) {
+      empContext = require('../lib/employees.js').buildEmployeeContext(employeeId);
+      if (!empContext) throw new Error('未找到数字员工：' + employeeId);
+    }
     if (pi) {
-      await runPiChat(messages, currentChat.send);
+      const outMessages = empContext
+        ? [{ role: 'system', content: empContext.contextText }, ...messages]
+        : messages;
+      await runPiChat(outMessages, currentChat.send);
       currentChat.send({ type: 'done' });
       done();
       return;
     }
     const cfg = loadConfig();
     if (!skillsApi.skillsCache().skills.length) skillsApi.loadBundledSkills();
-    const skills = skillsApi.scanSkills();
+    let skills = skillsApi.scanSkills();
+    if (empContext && Array.isArray(empContext.employee.skills) && empContext.employee.skills.length) {
+      const allow = new Set(empContext.employee.skills);
+      skills = skills.filter((s) => allow.has(s.name));
+    }
     const eff = { ...effectiveConfig(cfg), signal: abortCtrl.signal };
     const relay = cfg.relay || {};
     const send = (type, payload) => {
@@ -151,8 +166,13 @@ async function handleChatStream(req, res, { pi = false } = {}) {
     const extraParts = [];
     if (cfg.customInstructions && cfg.customInstructions.trim()) extraParts.push('【用户自定义指令】\n' + cfg.customInstructions.trim());
     if (memory) extraParts.push('【长期记忆（跨会话）】\n' + memory);
+    if (empContext) extraParts.unshift(empContext.contextText);
+    // 员工模式下记忆沉淀到员工专属文件（employee-<id>.md），不污染全局记忆
+    const memorySink = empContext
+      ? (line) => require('../lib/employees.js').appendEmployeeMemory(employeeId, line)
+      : appendMemory;
 
-    await runChat(messages, eff, skills, send, extraParts.join('\n\n'), appendMemory, executeTool);
+    await runChat(messages, eff, skills, send, extraParts.join('\n\n'), memorySink, executeTool);
     currentChat.send({ type: 'done' });
     done();
   } catch (err) {
@@ -189,7 +209,8 @@ let rpcClient = null;
 function getRpcClient() {
   if (rpcClient && !rpcClient.proc?.killed) return rpcClient;
   const { PiRpcClient } = require('../pi-client.js');
-  rpcClient = new PiRpcClient({ args: ['--mode', 'rpc', '--no-session'] });
+  const { piModelArgs } = require('../lib/local-apps.js');
+  rpcClient = new PiRpcClient({ args: ['--mode', 'rpc', '--no-session', ...piModelArgs()] });
   rpcClient.start();
   return rpcClient;
 }

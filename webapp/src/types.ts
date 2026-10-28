@@ -21,6 +21,7 @@ export interface Conversation {
   folder: string;
   messages: Msg[];
   updatedAt: number;
+  employee?: { id: string; name: string; emoji: string };
 }
 
 export interface Skill {

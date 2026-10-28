@@ -98,17 +98,31 @@ async function listSkillDirs(repo, branch, subDir, o) {
   return { ids: [], branch, source: 'none' };
 }
 
-// 取单个 SKILL.md 内容：raw 主，jsDelivr CDN 兜底
+// 取单个 SKILL.md 内容：多级兜底。raw/cdn.jsdelivr 在部分网络（如国内直连）会被墙，
+// 镜像域名（testingcf/gcore）通常可达；api.github.com contents（base64）是终极保底，
+// 但消耗其未认证限流配额（60 次/小时），放在最后。
+const SKILL_MD_CDN_HOSTS = ['testingcf.jsdelivr.net', 'cdn.jsdelivr.net', 'gcore.jsdelivr.net'];
 async function fetchSkillMd(repo, branch, subDir, id, o) {
   const rawBase = o.rawBase || DEFAULTS.rawBase;
   try {
     const res = await http(`${rawBase}/${repo}/${branch}/${subDir}/${id}/SKILL.md`, o);
     if (res.ok) return await res.text();
   } catch { /* 降级 */ }
+  for (const host of SKILL_MD_CDN_HOSTS) {
+    try {
+      const res = await http(`https://${host}/gh/${repo}@${branch}/${subDir}/${id}/SKILL.md`, o);
+      if (res.ok) return await res.text();
+    } catch { /* 下一镜像 */ }
+  }
   try {
-    const cdnBase = o.jsdCdnBase || DEFAULTS.jsdCdnBase;
-    const res = await http(`${cdnBase}/${repo}@${branch}/${subDir}/${id}/SKILL.md`, o);
-    if (res.ok) return await res.text();
+    const apiBase = o.apiBase || DEFAULTS.apiBase;
+    const res = await http(`${apiBase}/repos/${repo}/contents/${subDir}/${id}/SKILL.md?ref=${branch}`, o);
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.content && data.encoding === 'base64') {
+        return Buffer.from(data.content, 'base64').toString('utf8');
+      }
+    }
   } catch { /* 放弃 */ }
   return null;
 }

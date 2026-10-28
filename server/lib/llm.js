@@ -774,7 +774,10 @@ async function requestLLM(messages, cfg, stream) {
     messages,
   };
   if (!stream) {
-    body.tools = TOOLS;
+    // 插件（外部 MCP server）工具并入：p_<插件>__<工具>，由 tools.js 兜底分发
+    let extra = [];
+    try { extra = await require('./mcp-plugins.js').getToolsSchema(); } catch { /* 插件异常不阻塞对话 */ }
+    body.tools = TOOLS.concat(extra);
     body.tool_choice = 'auto';
   }
   const payload = JSON.stringify(body);

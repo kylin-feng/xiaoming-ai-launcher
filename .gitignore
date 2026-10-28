@@ -9,3 +9,11 @@ goserver/xiaoming-server.exe
 web-react/
 webapp/node_modules/
 webapp/dist/
+
+# 运行时产物与构建中间物
+outputs/
+goserver/embedded/
+goserver/*.exe~
+
+# 风味文件必须入库（分仓靠它定品牌）
+!webapp/.env

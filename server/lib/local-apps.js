@@ -14,6 +14,22 @@ const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
+// pi 的模型参数：用启动器当前生效配置强制指定 provider/model。
+// 原因：pi 默认 provider 可能指向环境变量里失效的 Key（如 DEEPSEEK_API_KEY），
+// 显式指定后由启动器配置兜底，run_agent / 多智能体同问 / pi 模式聊天全部受益。
+function piModelArgs() {
+  try {
+    const { loadConfig, effectiveConfig } = require('../core/config.js');
+    const eff = effectiveConfig(loadConfig());
+    if (!eff.model || !eff.apiKey || !eff.baseURL) return [];
+    const fam = require('./model-sync.js').detectFamily(eff.baseURL, eff.model);
+    if (!fam || !fam.id) return [];
+    return ['--provider', fam.id, '--model', eff.model];
+  } catch {
+    return [];
+  }
+}
+
 // CLI agent 注册表：id 是模型用的名字；cmd 是各平台调用形式
 const AGENTS = [
   {
@@ -51,21 +67,30 @@ const AGENTS = [
     id: 'pi',
     zh: 'Pi 编码代理（极简 harness，内核）',
     kind: 'agent',
-    run: (prompt, cwd) => ({ file: 'pi', args: ['-p', prompt], cwd }),
+    run: (prompt, cwd) => ({ file: 'pi', args: [...piModelArgs(), '-p', prompt], cwd }),
     detectCmds: ['pi', 'pi.cmd', 'pi.exe'],
   },
   {
     id: 'dsh',
     zh: 'DeepSeek Harness（一切皆插件）',
     kind: 'agent',
-    run: (prompt, cwd) => ({ file: 'dsh', args: ['-p', prompt], cwd }),
+    // dsh 0.2.x 必须带 profile；headless = 单任务执行后退出
+    run: (prompt, cwd) => ({ file: 'dsh', args: ['headless', prompt], cwd }),
     detectCmds: ['dsh', 'dsh.cmd', 'dsh.exe'],
+  },
+  {
+    id: 'hermes',
+    zh: 'Hermes 自治代理（Nous Research）',
+    kind: 'agent',
+    // hermes -z "<prompt>" 一次性执行后退出
+    run: (prompt, cwd) => ({ file: 'hermes', args: ['-z', prompt], cwd }),
+    detectCmds: ['hermes', 'hermes.exe'],
   },
   {
     id: 'openclaw',
     zh: 'OpenClaw（个人助理，无头消息）',
     kind: 'agent',
-    run: (prompt, cwd) => ({ file: 'openclaw', args: ['agent', '--message', prompt], cwd }),
+    run: (prompt, cwd) => ({ file: 'openclaw', args: ['agent', '--agent', 'main', '--message', prompt], cwd }),
     detectCmds: ['openclaw', 'openclaw.cmd', 'openclaw.exe'],
   },
   {
@@ -157,6 +182,13 @@ function listLocalApps(opts = {}) {
   });
 }
 
+// Windows shell 执行时的参数拼装：args 数组直接传会被空格拆散（prompt 含空格即碎），
+// 统一拼成带引号的命令串经 shell 执行。
+function buildShellCommand(file, args) {
+  const q = (s) => '"' + String(s).replace(/"/g, '\\"') + '"';
+  return q(file) + ' ' + args.map(q).join(' ');
+}
+
 // 执行 CLI agent（非交互）。execFileImpl 可注入测试。
 // 返回 { ok, output } —— 永不抛错
 function runAgent(agentId, prompt, opts = {}) {
@@ -171,10 +203,30 @@ function runAgent(agentId, prompt, opts = {}) {
   const cwd = String(opts.workingDir || opts.cwd || process.cwd());
   const spec = entry.run(p, cwd);
   const exec = opts.execFileImpl || ((file, args, o) => new Promise((resolve, reject) => {
-    execFile(file, args, { cwd: o.cwd, timeout: o.timeout, maxBuffer: o.maxBuffer, windowsHide: true, shell: process.platform === 'win32' }, (err, stdout, stderr) => {
-      if (err) reject(Object.assign(err, { stdout, stderr }));
-      else resolve({ stdout, stderr });
-    });
+    const isWin = process.platform === 'win32';
+    if (isWin) {
+      // Windows：.cmd shim 需经 shell；execFile/exec 的包壳与 stdin 行为均会卡 CLI，
+      // 用与 multi-chat 相同的 spawn 命令串方案（stdio ignore 关 stdin，防等待 EOF 挂起）。
+      const { spawn } = require('child_process');
+      const child = spawn(buildShellCommand(file, args), { cwd: o.cwd, shell: true, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+      let so = '', se = '', done = false;
+      const timer = setTimeout(() => { try { child.kill(); } catch {} }, o.timeout || 300000);
+      child.stdout.on('data', (d) => (so += d));
+      child.stderr.on('data', (d) => (se += d));
+      child.on('error', (e) => { if (!done) { done = true; clearTimeout(timer); reject(e); } });
+      child.on('close', (code) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        if (code === 0) resolve({ stdout: so, stderr: se });
+        else reject(Object.assign(new Error('退出码 ' + code), { stdout: so, stderr: se }));
+      });
+    } else {
+      execFile(file, args, { cwd: o.cwd, timeout: o.timeout, maxBuffer: o.maxBuffer, windowsHide: true }, (err, stdout, stderr) => {
+        if (err) reject(Object.assign(err, { stdout, stderr }));
+        else resolve({ stdout, stderr });
+      });
+    }
   }));
   const timeout = Number(opts.timeoutMs) > 0 ? opts.timeoutMs : 5 * 60 * 1000; // agent 任务可能较久，默认 5 分钟
   return exec(spec.file, spec.args, { cwd: spec.cwd, timeout, maxBuffer: 10 * 1024 * 1024 })
@@ -232,4 +284,5 @@ module.exports = {
   runAgent,
   launchApp,
   truncate,
+  piModelArgs,
 };

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { renderMarkdown, api } from '@/lib/api';
+import { FLAVOR } from '@/flavor';
 import { cn } from '@/lib/utils';
 import type { AppConfig, Conversation, StepInfo } from '@/types';
 import {
@@ -17,6 +18,8 @@ interface Props {
   streamSteps: any[];
   activeSkills: string[];
   onRemoveSkill: (n: string) => void;
+  activeEmployee?: { id: string; name: string; emoji: string } | null;
+  onClearEmployee?: () => void;
   onSend: (t: string) => void;
   onStop: () => void;
   onClear: () => void;
@@ -37,7 +40,7 @@ export default function Chat(p: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const composingRef = useRef(false);
   const [atIdx, setAtIdx] = useState(0);
-  const [slashIdx] = useState(0);
+  const [slashIdx, setSlashIdx] = useState(0);
   const [memoryView, setMemoryView] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [showQuickSkills, setShowQuickSkills] = useState(true);
@@ -115,6 +118,8 @@ export default function Chat(p: Props) {
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); activateSkill(atSkills[atIdx].name); return; }
     }
     if (slashCmds.length) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setSlashIdx((i) => (i + 1) % slashCmds.length); return; }
+      if (e.key === 'ArrowUp') { e.preventDefault(); setSlashIdx((i) => (i - 1 + slashCmds.length) % slashCmds.length); return; }
       if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runCommand(slashCmds[slashIdx].cmd); return; }
     }
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
@@ -123,13 +128,19 @@ export default function Chat(p: Props) {
   return (
     <main className="flex h-screen min-w-0 flex-1 flex-col">
       {/* 顶栏 */}
-      <header className="flex items-center gap-2 border-b px-4 py-2">
+      <header className="glass mx-3 mt-3 flex items-center gap-2 rounded-xl px-4 py-2">
         <span
           className="cursor-text text-sm font-medium text-foreground/80"
           onDoubleClick={() => { const t = prompt('重命名', p.conv.title); if (t?.trim()) p.onRename(t.trim()); }}
         >
           {p.conv.title || '新对话'}
         </span>
+        {p.activeEmployee && (
+          <span className="aurora-edge flex items-center gap-1 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] text-primary" title="当前数字员工（人设+技能包已注入），点 ✕ 退出">
+            {p.activeEmployee.emoji} {p.activeEmployee.name}
+            <button className="text-muted-foreground/60 hover:text-foreground" onClick={p.onClearEmployee}>✕</button>
+          </span>
+        )}
         <div className="ml-auto flex items-center gap-1.5">
           <Badge variant="secondary" className="gap-1 text-[10px] font-normal">
             <Cpu className="h-3 w-3" />
@@ -147,7 +158,7 @@ export default function Chat(p: Props) {
       {/* 记忆弹层 */}
       {memoryView !== null && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 backdrop-blur-sm" onClick={() => setMemoryView(null)}>
-          <div className="shadow-pop max-h-[70vh] w-[520px] overflow-y-auto rounded-xl border bg-card p-5" onClick={(e) => e.stopPropagation()}>
+          <div className="glass-strong shadow-pop max-h-[70vh] w-[520px] overflow-y-auto rounded-2xl p-5" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
               <Clock className="h-4 w-4 text-muted-foreground" />长期记忆
             </h3>
@@ -160,7 +171,7 @@ export default function Chat(p: Props) {
       {/* 消息流 */}
       <div className="flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto max-w-3xl space-y-6">
-          {p.conv.messages.length === 0 && !p.streaming && <EmptyState onPick={(t) => setInput(t)} />}
+          {p.conv.messages.length === 0 && !p.streaming && <EmptyState onPick={(t) => setInput(t)} needsKey={!p.config.apiKey && !p.config.relay?.enabled} onOpenSettings={p.onOpenSettings} />}
           {p.conv.messages.map((m, i) => (
             <MessageItem key={i} m={m} isLast={i === p.conv.messages.length - 1} streaming={false}
               copied={copied} setCopied={setCopied} />
@@ -189,7 +200,7 @@ export default function Chat(p: Props) {
       </div>
 
       {/* 输入区 */}
-      <div className="border-t px-4 pb-5 pt-4">
+      <div className="px-4 pb-4 pt-2">
         <div className="mx-auto max-w-3xl">
           {/* 已激活技能卡片（更醒目） */}
           {p.activeSkills.length > 0 && (
@@ -210,7 +221,7 @@ export default function Chat(p: Props) {
           )}
           {/* 快速激活技能栏 */}
           {p.activeSkills.length === 0 && showQuickSkills && (
-            <div className="shadow-card mb-3 rounded-xl border bg-card p-2">
+            <div className="glass-strong shadow-card mb-3 rounded-xl p-2">
               <div className="mb-1.5 flex items-center gap-1.5 px-1 text-[10px] font-medium text-muted-foreground">
                 <Sparkles className="h-3 w-3 text-primary" />快速激活技能
                 <button className="ml-auto" onClick={() => setShowQuickSkills(false)}>
@@ -233,7 +244,7 @@ export default function Chat(p: Props) {
           <div className="relative">
             {/* / 命令弹出 */}
             {slashCmds.length > 0 && (
-              <div className="shadow-pop absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1.5">
+              <div className="glass-strong shadow-pop absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl p-1.5">
                 {slashCmds.map((c, i) => (
                   <div key={c.cmd} className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs', i === slashIdx && 'bg-accent')}
                     onMouseDown={(e) => { e.preventDefault(); runCommand(c.cmd); }}>
@@ -246,7 +257,7 @@ export default function Chat(p: Props) {
             )}
             {/* @ 技能弹出 */}
             {atSkills.length > 0 && slashCmds.length === 0 && (
-              <div className="shadow-pop absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border bg-card p-1.5">
+              <div className="glass-strong shadow-pop absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl p-1.5">
                 <div className="px-3 py-1 text-[10px] text-muted-foreground">技能（↑↓ 选择 · Enter 激活）</div>
                 {atSkills.map((s, i) => (
                   <div key={s.id} className={cn('flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-xs', i === atIdx && 'bg-accent')}
@@ -260,13 +271,13 @@ export default function Chat(p: Props) {
             )}
 
             {/* 输入框 */}
-            <div className="shadow-card input-glow rounded-2xl border bg-card">
+            <div className="glass-strong input-glow rounded-2xl">
               <textarea
                 value={input}
                 rows={2}
                 placeholder="描述你的任务..."
                 className="w-full resize-none bg-transparent px-4 pt-3.5 text-sm outline-none placeholder:text-muted-foreground/60"
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => { setInput(e.target.value); setSlashIdx(0); }}
                 onKeyDown={onKeyDown}
                 onCompositionStart={() => (composingRef.current = true)}
                 onCompositionEnd={() => (composingRef.current = false)}
@@ -318,10 +329,10 @@ function MessageItem({ m, isLast, streaming, copied, setCopied }: {
   }
   return (
     <div className="group relative flex gap-3">
-      <div className="shadow-sm mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70">
-        <Zap className="h-3 w-3 text-primary-foreground" />
+      <div className="aurora-bg mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg shadow-sm">
+        <Zap className="h-3 w-3 text-[#0b1020]" />
       </div>
-      <div className="min-w-0 max-w-[82%] space-y-2">
+      <div className="glass aurora-edge min-w-0 max-w-[82%] space-y-2 rounded-2xl rounded-tl-md px-4 py-3">
         {m.skills?.length ? (
           <div className="flex flex-wrap gap-1">
             {m.skills.map((s, j) => (
@@ -354,7 +365,7 @@ function MessageItem({ m, isLast, streaming, copied, setCopied }: {
 }
 
 /* ---------- 空状态 ---------- */
-function EmptyState({ onPick }: { onPick: (t: string) => void }) {
+function EmptyState({ onPick, needsKey, onOpenSettings }: { onPick: (t: string) => void; needsKey?: boolean; onOpenSettings?: () => void }) {
   const items = [
     { icon: <Search className="h-4 w-4" />, label: '搜索文件库', text: '搜一下我的文件库里关于 AI 的笔记' },
     { icon: <Image className="h-4 w-4" />, label: 'AI 生图', text: '画一张赛博朋克城市夜景' },
@@ -364,16 +375,24 @@ function EmptyState({ onPick }: { onPick: (t: string) => void }) {
     { icon: <FileText className="h-4 w-4" />, label: '文档转换', text: '把 C:/tmp/demo.docx 转成 PDF' },
   ];
   return (
-    <div className="flex flex-col items-center pt-20">
-      <div className="shadow-pop mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary via-primary to-primary/60">
-        <Zap className="h-7 w-7 text-primary-foreground" />
-      </div>
-      <div className="text-2xl font-bold tracking-tight">小鸣AI启动器</div>
+    <div className="flex flex-col items-center pt-14">
+      {/* 首跑引导：未配置模型 Key 时显著提示 */}
+      {needsKey && (
+        <button
+          onClick={onOpenSettings}
+          className="aurora-edge glass-strong mb-5 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs text-foreground transition-colors hover:text-primary"
+        >
+          ⚡ 还没配置模型 API Key，点这里去设置（1 分钟搞定，配好即可对话）
+        </button>
+      )}
+      {/* Seedream 生成的主视觉（AI工作站设计参考包 · 极光玻璃风格） */}
+      <img src="/img/ui-welcome-hero.jpeg" alt="" className="glass mb-4 max-w-[380px] rounded-2xl opacity-95" />
+      <div className="text-2xl font-bold tracking-tight"><span className="aurora-text">{FLAVOR.brand}</span></div>
       <div className="mt-2 text-sm text-muted-foreground">40 个工具 · @技能 · /命令 · 一句话搞定</div>
       <div className="mt-10 grid w-full max-w-lg grid-cols-2 gap-2">
         {items.map((s, i) => (
           <button key={i} onClick={() => onPick(s.text)}
-            className="shadow-card group flex items-center gap-3 rounded-xl border bg-card p-3.5 text-left transition-all hover:border-primary/40 hover:shadow-pop">
+            className="glass shadow-card group flex items-center gap-3 rounded-xl p-3.5 text-left transition-all hover:border-primary/40 hover:shadow-pop">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
               {s.icon}
             </div>
@@ -423,7 +442,7 @@ function ProcessBlock({ steps, done }: { steps: StepInfo[]; done: boolean }) {
         <ChevronDown className={cn('ml-auto h-3.5 w-3.5 text-muted-foreground/50 transition-transform', open && 'rotate-180')} />
       </button>
       {(open || !done) && (
-        <div className="max-h-56 space-y-px overflow-y-auto border-t px-3.5 py-2.5">
+        <div className="max-h-56 space-y-px overflow-y-auto border-t border-white/[0.07] px-3.5 py-2.5">
           {steps.map((s, i) => (
             <div key={i} className="flex items-center gap-2 rounded-md px-1.5 py-1 hover:bg-accent/30">
               <span className={cn('flex w-4 items-center justify-center', s.ok === false && 'text-destructive')}>

@@ -434,8 +434,12 @@ async function executeTool(name, args = {}, opts = {}) {
         return r.error ? ('错误：' + r.error) : ('视频已生成：' + r.path);
       }
 
-      default:
+      default: {
+        // 插件工具兜底：p_<插件>__<工具> 交给外部 MCP server 执行
+        const pluginResult = await require('./mcp-plugins.js').callTool(name, args);
+        if (pluginResult !== null) return pluginResult;
         return '未知工具：' + name;
+      }
     }
   } catch (e) {
     return '执行出错：' + (e && e.message ? e.message : e);

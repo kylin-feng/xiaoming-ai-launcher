@@ -1,4 +1,6 @@
-/* 应用级全局样式（shadcn 质感） */
+/* 小鸣AI启动器 · 深色玻璃拟态主题（设计规范：AI工作站设计参考包）
+   70% 深底 + 25% 玻璃面板 + 5% 极光点缀；底 #0d1117、面板白 4-6% + blur(20px)、
+   描边 1px 白 8%、强调 青#22d3ee→紫#a78bfa、圆角 12-16px。 */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -22,51 +24,136 @@
     --border: 220 13% 90%;
     --input: 220 13% 90%;
     --ring: 222 80% 50%;
-    --radius: 0.625rem;
+    --radius: 0.875rem;
   }
   .dark {
-    --background: 228 12% 6%;
-    --foreground: 220 14% 94%;
-    --card: 228 12% 8%;
-    --card-foreground: 220 14% 94%;
-    --primary: 222 90% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 228 10% 13%;
-    --secondary-foreground: 220 14% 94%;
-    --muted: 228 10% 12%;
-    --muted-foreground: 220 8% 55%;
-    --accent: 222 60% 16%;
-    --accent-foreground: 222 90% 75%;
-    --destructive: 0 72% 55%;
+    /* 深灰蓝底 #0d1117 */
+    --background: 216 30% 7%;
+    --foreground: 216 24% 93%;
+    --card: 216 26% 11%;
+    --card-foreground: 216 24% 93%;
+    --primary: 258 90% 74%;          /* 极光紫 #a78bfa */
+    --primary-foreground: 216 32% 8%;
+    --secondary: 216 22% 13%;
+    --secondary-foreground: 216 24% 93%;
+    --muted: 216 22% 12%;
+    --muted-foreground: 216 12% 60%;
+    --accent: 216 26% 15%;
+    --accent-foreground: 187 90% 72%;
+    --destructive: 0 72% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 228 10% 14%;
-    --input: 228 10% 14%;
-    --ring: 222 90% 60%;
+    --border: 215 24% 17%;           /* 视觉≈白 8% 高光细边 */
+    --input: 215 24% 16%;
+    --ring: 187 90% 60%;             /* 极光青 */
   }
   * {
     @apply border-border;
   }
   html {
-    font-family: 'Inter', 'SF Pro Text', -apple-system, system-ui, sans-serif;
+    font-family: 'Inter', 'HarmonyOS Sans', 'SF Pro Text', -apple-system, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   body {
     @apply bg-background text-foreground;
   }
+  /* 极光环境光：Seedream 生成的极光壁纸（低透明度铺底）+ 三簇 CSS 辉光 */
+  .dark body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(560px 380px at 12% -6%, rgb(34 211 238 / 0.07), transparent 70%),
+      radial-gradient(640px 420px at 96% 8%, rgb(167 139 250 / 0.07), transparent 70%),
+      radial-gradient(520px 400px at 55% 112%, rgb(94 148 255 / 0.05), transparent 70%),
+      url('/img/ui-aurora-wallpaper.jpeg') center / cover no-repeat;
+    opacity: 0.55;
+  }
 }
 
 @layer components {
-  /* 精致的卡片阴影 */
+  :root {
+    /* 极光渐变（青→靛→紫）：仅用于 logo、主按钮、加载态、AI 气泡边缘 */
+    --aurora: linear-gradient(120deg, #22d3ee 0%, #6f9bf5 52%, #a78bfa 100%);
+  }
+
+  /* —— 玻璃面板（25% 份额的皮肤）—— */
+  .glass {
+    background: rgb(255 255 255 / 0.05);
+    -webkit-backdrop-filter: blur(20px) saturate(1.25);
+    backdrop-filter: blur(20px) saturate(1.25);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .glass-strong {
+    background: rgb(255 255 255 / 0.07);
+    -webkit-backdrop-filter: blur(22px) saturate(1.3);
+    backdrop-filter: blur(22px) saturate(1.3);
+    border: 1px solid rgb(255 255 255 / 0.1);
+  }
+  /* 嵌套在内层的小卡（插件卡/会话项所在已是玻璃面板时用） */
+  .glass-inner {
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.07);
+  }
+
+  /* —— 极光点缀 —— */
+  .aurora-text {
+    background: var(--aurora);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .aurora-bg {
+    background-image: var(--aurora);
+  }
+  /* 主按钮（发送/保存/同问）：极光底 + 轻辉光 */
+  .dark .bg-primary {
+    background-image: var(--aurora);
+    color: #0b1020;
+    font-weight: 600;
+    border: none;
+    box-shadow: 0 2px 16px rgb(96 150 255 / 0.25);
+    transition: filter 0.15s ease;
+  }
+  .dark .bg-primary:hover {
+    filter: brightness(1.1);
+  }
+  /* AI 回复气泡的极光边缘光（1px 渐变描边，克制） */
+  .aurora-edge {
+    position: relative;
+  }
+  .aurora-edge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(120deg, rgb(34 211 238 / 0.45), transparent 38%, transparent 62%, rgb(167 139 250 / 0.45));
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* 徽章（Badge secondary/outline）玻璃化：与整体高光描边语言一致 */
+  .dark .bg-secondary {
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .dark span.bg-background {
+    background: rgb(255 255 255 / 0.06);
+  }
+  .dark .border-input {
+    border-color: rgb(255 255 255 / 0.1);
+  }
+
+  /* 精致的卡片阴影（深色下弱化，层次靠玻璃透明度） */
   .shadow-card {
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.03), 0 1px 3px 0 rgb(0 0 0 / 0.05);
-  }
-  .shadow-pop {
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 10px 15px -3px rgb(0 0 0 / 0.08);
-  }
-  .dark .shadow-card {
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.2), 0 1px 3px 0 rgb(0 0 0 / 0.3);
   }
-  .dark .shadow-pop {
+  .shadow-pop {
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.2), 0 10px 15px -3px rgb(0 0 0 / 0.4);
   }
 
@@ -75,6 +162,16 @@
     line-height: 1.75;
   }
   .prose-chat p {
+    margin: 0.5em 0;
+  }
+  .prose-chat img {
+    max-width: 100%;
+    border-radius: 10px;
+    margin: 0.5em 0;
+  }
+  .prose-chat video {
+    max-width: 100%;
+    border-radius: 10px;
     margin: 0.5em 0;
   }
   .prose-chat pre {
@@ -140,18 +237,20 @@
     @apply bg-muted-foreground/40;
   }
 
-  /* 输入框 focus 动画 */
+  /* 输入框 focus 动画（极光青环） */
   .input-glow {
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
   }
   .input-glow:focus-within {
-    box-shadow: 0 0 0 1px hsl(var(--ring) / 0.3), 0 4px 12px hsl(var(--ring) / 0.08);
+    box-shadow: 0 0 0 1px hsl(var(--ring) / 0.35), 0 4px 18px hsl(var(--ring) / 0.1);
   }
 
-  /* 过程块渐变 */
+  /* 过程块：玻璃面板 */
   .proc-glass {
-    border: 1px solid hsl(var(--border));
-    background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--muted) / 0.25) 100%);
+    background: rgb(255 255 255 / 0.04);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgb(255 255 255 / 0.08);
   }
 
   /* 工具按钮 */
