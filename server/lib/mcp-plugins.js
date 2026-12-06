@@ -18,19 +18,31 @@ const LIST_TIMEOUT_MS = 20000;
 // 目录只用实测 npm 上现存且维护中的包。
 const PRESETS = [
   {
-    id: 'fetch', name: '网页抓取', icon: '🌐', desc: '抓取任意网页转 Markdown（@kazuph/mcp-fetch）',
+    id: 'fetch', name: '网页抓取', icon: 'globe', desc: '抓取任意网页转 Markdown（@kazuph/mcp-fetch）',
     command: 'npx', args: ['-y', '@kazuph/mcp-fetch'],
   },
   {
-    id: 'memory', name: '知识图谱记忆', icon: '🧠', desc: '跨会话实体关系记忆（官方 memory 2.0）',
+    id: 'memory', name: '知识图谱记忆', icon: 'brain', desc: '跨会话实体关系记忆（官方 memory 2.0）',
     command: 'npx', args: ['-y', '@modelcontextprotocol/server-memory'],
   },
   {
-    id: 'filesystem', name: '文件系统', icon: '📁', desc: '受限目录读写（官方 filesystem 2.0，默认 D:/）',
+    id: 'filesystem', name: '文件系统', icon: 'folder', desc: '受限目录读写（官方 filesystem 2.0，默认 D:/）',
     command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', 'D:/'],
   },
   {
-    id: 'context7', name: '技术文档查询', icon: '📚', desc: '查询任意库/框架的最新官方文档（Context7）',
+    id: 'playwright', name: '浏览器自动化', icon: 'monitor', desc: 'Playwright 驱动页面操作/截图/抓取（@executeautomation）',
+    command: 'npx', args: ['-y', '@executeautomation/playwright-mcp-server'],
+  },
+  {
+    id: 'hotnews', name: '热点资讯', icon: 'news', desc: '获取知乎/微博/B站等中文热榜（@wopal）',
+    command: 'npx', args: ['-y', '@wopal/mcp-server-hotnews'],
+  },
+  {
+    id: 'excel', name: 'Excel 处理', icon: 'sheet', desc: '读写与公式计算 xlsx 工作簿（@negokaz）',
+    command: 'npx', args: ['-y', '@negokaz/excel-mcp-server'],
+  },
+  {
+    id: 'context7', name: '技术文档查询', icon: 'book', desc: '查询任意库/框架的最新官方文档（Context7）',
     command: 'npx', args: ['-y', '@upstash/context7-mcp'],
   },
 ];

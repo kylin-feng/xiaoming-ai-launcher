@@ -96,6 +96,7 @@ export default function App() {
     abortRef.current = ctrl;
     let acc = '';
     let steps: any[] = [];
+    let errMsg = '';
 
     try {
       await streamChat(history, (ev) => {
@@ -107,12 +108,15 @@ export default function App() {
           if (idx >= 0) steps[idx] = { ...steps[idx], ...ev.step };
           else steps.push(ev.step);
           setStreamSteps([...steps]);
+        } else if (ev.type === 'error') {
+          errMsg = (ev as any).message || '未知错误';
         }
       }, ctrl.signal, employee?.id);
-      // 流结束后，把完整回复写入对话
+      // 流结束后，把完整回复写入对话（错误/空回复也要可见，不能静默吞掉）
+      const final = errMsg ? '错误: ' + errMsg : acc || '（模型返回了空回复）';
       setConvs((prev) => prev.map((c) => c.id === convId ? {
         ...c,
-        messages: [...c.messages, { role: 'assistant', content: acc, steps: [...steps], skills: [] }],
+        messages: [...c.messages, { role: 'assistant', content: final, steps: [...steps], skills: [] }],
         updatedAt: Date.now(),
       } : c));
     } catch (e: any) {

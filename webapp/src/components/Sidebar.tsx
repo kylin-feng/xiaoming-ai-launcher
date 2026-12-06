@@ -7,8 +7,9 @@ import { api } from '@/lib/api';
 import { FLAVOR } from '@/flavor';
 import type { Conversation, Skill } from '@/types';
 import {
-  ChevronDown, ChevronRight, FolderPlus, Loader2, MessageSquare, Plus,
-  Puzzle, Search, Settings, Sparkles, Trash2, Users,
+  BookOpen, Brain, ChevronDown, ChevronRight, FileSpreadsheet,
+  FolderPlus, FolderTree, Globe, Loader2, MessageSquare, Newspaper, Plus,
+  Puzzle, Search, Settings, Sparkles, Trash2, Users, MonitorPlay,
 } from 'lucide-react';
 
 interface Props {
@@ -305,6 +306,12 @@ function 技能Tab({ skills, skillsByCat, skillQuery, setSkillQuery, active技�
 interface PluginItem { id: string; name: string; command: string; args: string[]; enabled: boolean; status: string; toolCount: number; }
 interface PluginPreset { id: string; name: string; icon: string; desc: string; command: string; args: string[]; }
 
+// 预设图标映射（id → Lucide 图标组件；禁 emoji，统一线性图标）
+const PRESET_ICONS: Record<string, typeof Puzzle> = {
+  fetch: Globe, memory: Brain, filesystem: FolderTree, context7: BookOpen,
+  playwright: MonitorPlay, hotnews: Newspaper, excel: FileSpreadsheet,
+};
+
 function 插件Tab() {
   const [items, setItems] = useState<PluginItem[]>([]);
   const [presets, setPresets] = useState<PluginPreset[]>([]);
@@ -389,7 +396,7 @@ function 插件Tab() {
         const installed = items.some((it) => it.id === ps.id);
         return (
           <div key={ps.id} className="glass-inner mb-1.5 flex items-center gap-2 rounded-xl px-2.5 py-1.5">
-            <span className="text-sm">{ps.icon}</span>
+            {(() => { const Ic = PRESET_ICONS[ps.id] || Puzzle; return <Ic className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />; })()}
             <div className="min-w-0 flex-1 leading-tight">
               <div className="truncate text-[11px] font-medium">{ps.name}</div>
               <div className="truncate text-[9px] text-muted-foreground/60" title={ps.desc}>{ps.desc}</div>
