@@ -3,19 +3,20 @@ import { useEffect, useRef, useState } from 'react';
 import { api, streamMultiChat, renderMarkdown } from '@/lib/api';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { ArrowLeft, Check, Copy, Loader2, Send, Square } from 'lucide-react';
+import { ArrowLeft, Bot, Check, Copy, Cpu, Diamond, Loader2, Send, Square, Terminal, TerminalSquare } from 'lucide-react';
+import type { ComponentType } from 'react';
 
-// 与后端 agents 注册表/启动器一致的展示元数据
-const AGENT_META: Record<string, { icon: string; name: string }> = {
-  pi: { icon: '🥧', name: 'Pi' },
-  dsh: { icon: '🐋', name: 'DeepSeek Harness' },
-  hermes: { icon: '☤', name: 'Hermes' },
-  openclaw: { icon: '🦞', name: 'OpenClaw' },
-  claude: { icon: '🤖', name: 'Claude Code' },
-  codex: { icon: '🟢', name: 'Codex' },
-  gemini: { icon: '💎', name: 'Gemini' },
-  qwen: { icon: '🀄', name: 'Qwen Code' },
-  opencode: { icon: '⌨️', name: 'OpenCode' },
+// 与后端 agents 注册表/启动器一致的展示元数据（线性图标，禁 emoji）
+const AGENT_META: Record<string, { icon: ComponentType<{ className?: string }>; name: string }> = {
+  pi: { icon: TerminalSquare, name: 'Pi' },
+  dsh: { icon: Bot, name: 'DeepSeek Harness' },
+  hermes: { icon: Cpu, name: 'Hermes' },
+  openclaw: { icon: Terminal, name: 'OpenClaw' },
+  claude: { icon: Bot, name: 'Claude Code' },
+  codex: { icon: Diamond, name: 'Codex' },
+  gemini: { icon: Diamond, name: 'Gemini' },
+  qwen: { icon: Cpu, name: 'Qwen Code' },
+  opencode: { icon: Terminal, name: 'OpenCode' },
 };
 // 默认勾选的四家（用户的核心军团）
 import { FLAVOR } from '@/flavor';
@@ -100,7 +101,7 @@ export default function MultiAgentChat({ onBack }: { onBack: () => void }) {
     }).catch(() => {});
   };
 
-  const meta = (id: string) => AGENT_META[id] || { icon: '🔧', name: id };
+  const meta = (id: string) => AGENT_META[id] || { icon: Terminal, name: id };
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-transparent text-foreground">
@@ -131,7 +132,7 @@ export default function MultiAgentChat({ onBack }: { onBack: () => void }) {
               )}
               title={a.available ? a.zh : a.zh + '（未安装/未探测到）'}
             >
-              <span>{meta(a.id).icon}</span>
+              {(() => { const Ic = meta(a.id).icon; return <Ic className="h-3.5 w-3.5" />; })()}
               {meta(a.id).name}
               {!a.available && <span className="text-[10px]">未装</span>}
             </button>
@@ -155,7 +156,7 @@ export default function MultiAgentChat({ onBack }: { onBack: () => void }) {
               return (
                 <div key={id} className="glass aurora-edge flex h-full min-h-0 flex-col rounded-2xl">
                   <div className="flex items-center gap-2 border-b px-3 py-2">
-                    <span className="text-sm">{meta(id).icon}</span>
+                    {(() => { const Ic = meta(id).icon; return <Ic className="h-3.5 w-3.5 text-muted-foreground" />; })()}
                     <span className="text-xs font-medium">{meta(id).name}</span>
                     {a.status === 'running' && <Loader2 className="h-3 w-3 animate-spin text-primary" />}
                     {a.status === 'done' && <Check className="h-3 w-3 text-emerald-500" />}

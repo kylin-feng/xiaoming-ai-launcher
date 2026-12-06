@@ -8,6 +8,7 @@ import MultiAgentChat from '@/components/MultiAgentChat';
 import DshShell from '@/components/DshShell';
 import OpenClawShell from '@/components/OpenClawShell';
 import { FLAVOR } from '@/flavor';
+import { Bot } from 'lucide-react';
 
 const CONVS_KEY = 'xm.conversations';
 const CUR_KEY = 'xm.currentConv';
@@ -206,9 +207,9 @@ export default function App() {
       {view === 'chat' && caps.multiChat && (
         <button
           onClick={() => setView('multi')}
-          className="glass fixed left-1/2 top-[56px] z-40 -translate-x-1/2 rounded-full px-3.5 py-1 text-[11px] text-muted-foreground shadow-sm transition-colors hover:text-foreground"
+          className="glass fixed left-1/2 top-[56px] z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-3.5 py-1 text-[11px] text-muted-foreground shadow-sm transition-colors hover:text-foreground"
         >
-          🤖 多智能体同问
+          <Bot className="h-3.5 w-3.5" /> 多智能体同问
         </button>
       )}
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} config={config} onSaved={(c) => setConfig(c)} />
